@@ -48,9 +48,13 @@ export const PALETTES = {
   heatrisk: p("Heat risk", ["Little to none", "#4fbf7a"], ["Minor", "#ffe35a"], ["Moderate", "#ff9a2e"], ["Major", "#f0302e"], ["Extreme", "#b43ae0"]),
   firewx: p("Fire weather", ["A few dry storms", "#b98a4e"], ["Dry storms", "#e07a2a"], ["Elevated", "#ffb02e"], ["Critical", "#ff4a2e"], ["Extreme", "#ff3fd0"]),
   nhcodds: p("Tropical development", ["Low chance", "#ffe04a"], ["Medium chance", "#ff9a2e"], ["High chance", "#ff3b3b"]),
+  stormrank: p("Storm threat", ["None", "#59e0c2"], ["Ordinary", "#62b8ff"], ["Strong", "#ffd23e"], ["Dangerous", "#ff8a2e"], ["Extreme", "#ff3b52"]),
+  stormload: p("Water in a storm", ["Light", "#5f7fc4"], ["Moderate", "#3fb8f0"], ["Heavy", "#57e0a8"], ["Very heavy", "#ffc23e"], ["Extreme", "#ff4a6a"]),
   fall: p("Fall color", ["Just turned", "#b6d94c"], ["A few weeks in", "#f0a030"], ["Six weeks or more", "#c4301c"]),
 };
 export type PaletteId = keyof typeof PALETTES;
 /** The wind map already uses "wind.N", so outlook colors have their own prefix. */
 export const paletteKey = (id: PaletteId, i: number) => `o${id}.${i}`;
 export const stepsOf = (id: PaletteId, colors?: Colors): Step[] => PALETTES[id].steps.map((s, i) => ({ ...s, color: pick(colors, paletteKey(id, i), s.color) }));
+/** One step's color by itself. */
+export const ladderColor = (i: number, colors?: Colors, id: PaletteId = "stormrank") => stepsOf(id, colors)[Math.max(0, i)].color;
