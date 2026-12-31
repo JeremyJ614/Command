@@ -76,6 +76,7 @@ export function Settings() {
         <div style={{ display: "grid", gap: 10 }}>
           <Link className="btn" href="/limits">Free-limit meter</Link>
           <Link className="btn" href="/big-screen">Big screen mode</Link>
+          <a className="btn" href="/app/jays-wx.apk" download>Download the Android app (.apk)</a>
         </div>
       </section>
     </main>

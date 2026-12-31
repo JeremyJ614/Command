@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "space.sswx.wxcommand",
+      "sha256_cert_fingerprints": [
+        "8D:24:BE:DE:0A:9C:F9:B7:9D:EA:16:63:F3:16:0C:96:40:77:65:47:D1:D5:EE:B3:01:FB:2C:C8:07:DD:FD:57"
+      ]
+    }
+  }
+]

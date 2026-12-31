@@ -1,0 +1,24 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "space.sswx.wxcommand"
+    compileSdk 35
+    defaultConfig {
+        applicationId "space.sswx.wxcommand"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("WX_KEYSTORE") ?: "missing.keystore")
+            storePassword System.getenv("WX_STOREPASS")
+            keyAlias "wx"
+            keyPassword System.getenv("WX_STOREPASS")
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release } }
+}
+
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0" }

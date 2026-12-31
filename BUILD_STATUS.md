@@ -16,7 +16,7 @@
 13. Polar Plunge, Heat Dome, jet ribbon, soundings
 14. Season videos, stargazing, weather engines, 3D showpieces
 15. Record Smasher, Risk Ladder, Fire Size, Season So Far
-16-20. New videos   21-23. New pages   24. Posters   25-26. Editor: DONE   27. Android APK, limit meter, big screen, final sweep
+16-20. New videos   21-23. New pages   24. Posters   25-26. Editor: DONE   27. Android APK, limit meter, big screen, final sweep: DONE (sweep repeats after Phases 6-24)
 
 **Owner, 2026-12-31:** finish everything that is not video or page graphics first (editor, meter, big screen, APK, sweep); the owner then raises the model for Phases 6-24.
 
@@ -42,6 +42,8 @@
 - Editor dependencies, browser only: @imgly/background-removal, onnxruntime-web, @mediapipe/tasks-vision. The upscaler model (5 MB) is the only model Vercel serves.
 
 - Editor (Phases 25-26): all on the phone. AI models load on first use from jsDelivr (MediaPipe 0.10.35 wasm, ONNX runtime 1.21), Google storage (Magic Grab, 6 MB), staticimgly.com (cut-out, @imgly/background-removal, AGPL-3.0, ~80 MB); Zoom Enhance is Real-ESRGAN General x4v3 (BSD-3, 5 MB in public/models, cached a year). Nothing is uploaded, no server functions.
+
+- Android: `android/` is a Trusted Web Activity; the built APK is `public/app/jays-wx.apk` (0.9 MB). Signing key and its password are in the private Supabase bucket `vault`, never in the repo.
 
 ## Commands
 `npm run typecheck` · `npm run build` · `npm run dev`

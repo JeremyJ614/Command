@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
     if (!key) return [];
     return [
       {
-        source: "/((?!unlock|api/|_next/|brand/|icons/|vendor/|geo/|models/|sw\\.js|manifest\\.webmanifest|favicon\\.ico).*)",
+        source: "/((?!unlock|api/|_next/|brand/|icons/|vendor/|geo/|models/|\\.well-known/|sw\\.js|manifest\\.webmanifest|favicon\\.ico).*)",
         missing: [{ type: "cookie" as const, key: "wx_key", value: key }],
         destination: "/unlock",
         permanent: false,
