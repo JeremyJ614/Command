@@ -4,7 +4,7 @@
 1. Foundation and go-live: DONE (theme, fonts, branding, icon, Storm Diamonds menu, PIN lock, PWA)
 2. Map and studio engine: DONE (9 maps + 3D terrain, Mapbox capped at 10,000/month then MapLibre, location checkboxes, both sizes, on-phone export)
 3. First new screen: 3D wind video: DONE (broadcast look from the Weather Center, `src/studio/broadcast.ts`: reuse it for every video and graphic)
-4. Background rendering (GitHub runners), Ready alerts, Gallery, templates, Morning Pack: DONE. Taps render on Modal: 32 cores, the film drawn in 8 pieces and joined (GPU still to try).
+4. Background rendering (GitHub runners), Ready alerts, Gallery, templates, Morning Pack: DONE. Taps render on Modal: 32 cores, the film drawn in 8 pieces and joined (Modal GPUs need a payment card on the account, so renders stay on CPU).
 5. Sections, reorder, rename, color controls, templates: DONE
 6. SPC outlooks, severe probability, warnings and reports, live severe page
 7. CPC, drought, outages, fall, daylight
