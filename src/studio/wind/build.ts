@@ -8,10 +8,12 @@ import { boundsOf, loadCities, loadOutlines, loadStates, nameOf, type City, type
 import { basemapPlate, type Plate } from "../plate";
 import { loadField, type Field } from "./data";
 import { createFilm } from "./film";
+import { windPalette } from "./ramp";
+import type { Colors } from "@/lib/colors/pick";
 import { frameLayout } from "./layout";
 import { WindScene } from "./scene";
 
-export type Spec = { selection: Selection; style: StyleId; hours: number; ratio: number; detail: boolean };
+export type Spec = { selection: Selection; style: StyleId; hours: number; ratio: number; detail: boolean; colors?: Colors };
 export type Parts = { spec: Spec; box: Box; plate: Plate; elevation: Float32Array; elevCols: number; elevRows: number; field: Field; mask: Uint8Array; texMask: Uint8Array<ArrayBuffer>; lines: [number, number][][]; outlines: [number, number][][]; focus: [number, number, number, number]; fonts: Fonts; cities: City[]; logo: HTMLImageElement; states: State[]; loaded: number };
 
 /**
@@ -87,11 +89,12 @@ export const defaultTitle = (p: Parts) => `${nameOf(p.spec.selection, p.states)}
 
 export function makeScene(p: Parts, terrain: number, lift: number) {
   const L = frameLayout(p.spec.ratio), s = L.stage;
-  return new WindScene({ focus: p.focus, stage: [s.x / 1080, s.y / L.H, s.w / 1080, s.h / L.H], mask: p.texMask, outlines: p.outlines, plate: p.plate.canvas, elevation: p.elevation, elevCols: p.elevCols, elevRows: p.elevRows, field: p.field, depth: (p.box.y1 - p.box.y0) / (p.box.x1 - p.box.x0), lines: p.lines, terrain, lift });
+  return new WindScene({ palette: windPalette(p.spec.colors), focus: p.focus, stage: [s.x / 1080, s.y / L.H, s.w / 1080, s.h / L.H], mask: p.texMask, outlines: p.outlines, plate: p.plate.canvas, elevation: p.elevation, elevCols: p.elevCols, elevRows: p.elevRows, field: p.field, depth: (p.box.y1 - p.box.y0) / (p.box.x1 - p.box.x0), lines: p.lines, terrain, lift });
 }
 
 export function makeFilm(p: Parts, scene: WindScene, o: { width: number; height: number; seconds: number; title: string }) {
   return createFilm({
+    palette: windPalette(p.spec.colors),
     ...o,
     title: o.title || defaultTitle(p),
     scene, field: p.field, box: p.box, mask: p.mask, cities: p.cities, logo: p.logo,

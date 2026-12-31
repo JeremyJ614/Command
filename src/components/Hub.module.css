@@ -1,0 +1,11 @@
+.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 10px; }
+.head h2 { font: 400 21px var(--head); margin: 0; }
+.head::after { content: ""; order: 1; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(242, 199, 92, 0.6), transparent); }
+.list { display: grid; gap: 12px; }
+.card b { display: block; font: 400 19px var(--head); margin-bottom: 4px; }
+.edit { display: grid; gap: 8px; padding: 12px; margin-bottom: 10px; border-radius: 16px; background: rgba(10, 12, 38, 0.85); border: 1px solid var(--line); }
+.line { display: flex; gap: 8px; align-items: center; }
+.line input, .line select { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: #0a0c26; color: inherit; font: inherit; }
+.line button { flex: none; min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #0a0c26; color: inherit; cursor: pointer; }
+.line button:disabled { opacity: 0.3; }
+.block { padding: 12px 0 4px; border-top: 1px solid var(--line); margin-top: 12px; }

@@ -9,6 +9,7 @@ import { cloud, cloudState, turnOnAlerts } from "@/studio/cloud";
 import g from "./gallery.module.css";
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" });
+const minutes = (iso: string) => Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60_000));
 const fileName = (r: Render) => `${r.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${r.size}-${r.created_at.slice(0, 10)}.mp4`;
 
 export function Gallery() {
@@ -88,7 +89,7 @@ export function Gallery() {
               <div className={g.pic}>
                 <p className={g.wait}>
                   {r.status !== "failed" && <i aria-hidden />}
-                  {r.status === "failed" ? (r.note ?? "It didn't finish.") : r.status === "queued" ? "Waiting for a machine" : "Rendering"}
+                  {r.status === "failed" ? (r.note ?? "It didn't finish.") : r.status === "queued" ? "Starting a machine" : `Rendering, ${minutes(r.created_at)} min so far. Usually 5 to 20.`}
                 </p>
               </div>
             )}

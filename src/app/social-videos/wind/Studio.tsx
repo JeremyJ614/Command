@@ -23,7 +23,8 @@ const save = (file: File, url: string) => {
 };
 
 export function Studio() {
-  const { selection, style } = usePrefs();
+  const { selection, style, colors } = usePrefs();
+  const tints = JSON.stringify(colors);
   const [hours, setHours] = useState(48);
   const [size, setSize] = useState<SizeId>("feed");
   const [quality, setQuality] = useState<QualityId>("sharp");
@@ -55,12 +56,12 @@ export function Studio() {
       setError("");
       setParts(null);
       setStatus({ label: "Loading places", p: 0.02 });
-      gather({ selection: JSON.parse(area), style, hours, ratio, detail: false }, (label, p) => live && setStatus({ label, p }))
+      gather({ selection: JSON.parse(area), style, hours, ratio, detail: false, colors: JSON.parse(tints) }, (label, p) => live && setStatus({ label, p }))
         .then((x) => { if (live) { setParts(x); setStatus(null); } })
         .catch((e: Error) => { if (live) { setError(e.message); setStatus(null); } });
     }, 350); // several taps in a row cost one map load
     return () => { live = false; clearTimeout(wait); };
-  }, [area, style, hours, ratio, retry]);
+  }, [area, style, hours, ratio, retry, tints]);
 
   // While you watch the preview, the full-detail map loads in the background, so making the file starts at once.
   useEffect(() => {
@@ -157,7 +158,7 @@ export function Studio() {
   const share = () => made && navigator.share({ files: [made.file] }).catch(() => {});
 
   const name = title.trim() || (parts ? defaultTitle(parts) : "Wind gusts");
-  const spec = { selection, style, hours, seconds, title, terrain, lift, width: quality === "hd" ? 1080 : 1440 };
+  const spec = { selection, style, hours, seconds, title, terrain, lift, width: quality === "hd" ? 1080 : 1440, colors };
   async function ask(label: string, work: () => Promise<unknown>) {
     setNote("Sending…");
     try {

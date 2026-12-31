@@ -2,7 +2,7 @@
 import type { Selection } from "@/studio/places";
 import type { StyleId } from "@/map/styles/types";
 
-export type CloudSpec = { selection: Selection; style: StyleId; hours: number; seconds: number; title: string; terrain: number; lift: number; width: number };
+export type CloudSpec = { selection: Selection; style: StyleId; hours: number; seconds: number; title: string; terrain: number; lift: number; width: number; colors?: Record<string, string> };
 export type CloudSize = "feed" | "story";
 export type Recipe = { id: string; name: string; spec: CloudSpec; sizes: CloudSize[]; morning: boolean };
 export type Render = {
@@ -38,6 +38,7 @@ export function cleanSpec(raw: unknown): CloudSpec | null {
     terrain: num(s.terrain, 0, 2.5, 1),
     lift: num(s.lift, 0, 2.5, 1),
     width: s.width === 1440 ? 1440 : 1080,
+    colors: Object.fromEntries(Object.entries(s.colors ?? {}).filter(([k, v]) => /^[a-z]+\.\d{1,2}$/.test(k) && typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)).slice(0, 40)),
   };
 }
 export const cleanSizes = (v: unknown): CloudSize[] => {

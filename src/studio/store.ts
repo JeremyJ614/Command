@@ -4,9 +4,10 @@
 import { useSyncExternalStore } from "react";
 import { DEFAULT_STYLE, type StyleId } from "@/map/styles/types";
 import type { Selection, Spot } from "./places";
+import type { Colors } from "@/lib/colors/pick";
 
-export type Prefs = { selection: Selection; style: StyleId; spots: Spot[] };
-const DEFAULTS: Prefs = { selection: { kind: "states", states: ["OH", "IN", "KY", "WV", "IL"] }, style: DEFAULT_STYLE, spots: [] };
+export type Prefs = { selection: Selection; style: StyleId; spots: Spot[]; colors: Colors };
+const DEFAULTS: Prefs = { selection: { kind: "states", states: ["OH", "IN", "KY", "WV", "IL"] }, style: DEFAULT_STYLE, spots: [], colors: {} };
 const KEY = "wx:prefs";
 const listeners = new Set<() => void>();
 let memo: { raw: string | null; value: Prefs } = { raw: null, value: DEFAULTS };

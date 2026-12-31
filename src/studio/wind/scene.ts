@@ -4,10 +4,11 @@
  * frame is exactly what the preview shows.
  */
 import { sample, type Field } from "./data";
-import { BANDS, rampColor } from "./ramp";
+import type { Palette } from "./ramp";
 
 export type View = { frame: number; peak: number; rise: number; pitch: number; bearing: number; zoom: number };
 export type SceneInput = {
+  palette: Palette;
   plate: HTMLCanvasElement;
   elevation: Float32Array;
   elevCols: number;
@@ -111,7 +112,6 @@ void main(){ float a = uColor.a * vAlpha; o = vec4(uColor.rgb * vColor * a, a); 
 const CORNERS = [[-1, 0], [1, 0], [-1, 1], [-1, 1], [1, 0], [1, 1]];
 const FLOATS = 7;
 const PARTICLES = 3400, TRAIL = 18, FLOW = 10;
-const BAND_RGB = BANDS.map((b) => [1, 3, 5].map((i) => parseInt(b.color.slice(i, i + 2), 16) / 255));
 
 function seg(out: Float32Array, at: number, ax: number, ay: number, bx: number, by: number, alpha: number) {
   for (const [side, end] of CORNERS) {
@@ -154,7 +154,7 @@ export class WindScene {
     const f = input.field;
     const elev = Float32Array.from(input.elevation, (m) => Math.max(0, m) / 3500);
     const ramp = new Uint8Array(128 * 4);
-    for (let i = 0; i < 128; i++) ramp.set([...rampColor(i + 0.5), 255], i * 4);
+    for (let i = 0; i < 128; i++) ramp.set([...input.palette.ground(i + 0.5), 255], i * 4);
     this.tex = {
       plate: this.texture(gl.RGBA8, input.plate.width, input.plate.height, gl.RGBA, gl.UNSIGNED_BYTE, input.plate, true),
       elev: this.texture(gl.R16F, input.elevCols, input.elevRows, gl.RED, gl.FLOAT, elev),
@@ -426,12 +426,14 @@ export class WindScene {
 
     let n = 0;
     const p = this.particles, out = this.flow;
+    const bands = this.input.palette.bands;
+    const rgb = bands.map((b) => [1, 3, 5].map((c) => parseInt(b.color.slice(c, c + 2), 16) / 255));
     for (let i = 0; i < PARTICLES; i++) {
       const fade = Math.max(0, Math.min(1, this.age[i] * 2.5, (this.life[i] - this.age[i]) * 2));
       const strength = fade * Math.min(1, 0.44 + Math.max(0, this.speed[i] - 10) / 40);
       let band = 0;
-      while (band < BANDS.length - 1 && this.speed[i] >= BANDS[band + 1].from) band++;
-      const [r, g, b] = BAND_RGB[band];
+      while (band < bands.length - 1 && this.speed[i] >= bands[band + 1].from) band++;
+      const [r, g, b] = rgb[band];
       for (let t = 0; t < TRAIL - 1; t++) {
         const a = (i * TRAIL + t) * 2, along = 1 - t / (TRAIL - 1), white = t === 0 ? 0.8 : t === 1 ? 0.4 : 0;
         const ax = p[a + 2], ay = p[a + 3], bx = p[a], by = p[a + 1], al = strength * Math.pow(along, 1.4);

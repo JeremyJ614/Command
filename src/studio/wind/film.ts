@@ -8,7 +8,7 @@ import { toBox, type Box } from "../geo";
 import type { City } from "../places";
 import { sample, type Field } from "./data";
 import { frameLayout } from "./layout";
-import { BANDS, bandColor } from "./ramp";
+import type { Palette } from "./ramp";
 import type { WindScene } from "./scene";
 
 export type FilmInput = {
@@ -18,6 +18,7 @@ export type FilmInput = {
   title: string;
   field: Field;
   scene: WindScene;
+  palette: Palette;
   box: Box;
   /** Which data cells belong to the chosen area (1) or are just surroundings (0). */
   mask: Uint8Array;
@@ -197,7 +198,7 @@ export function createFilm(o: FilmInput) {
       const pop = s.peak > 0.5 ? ease((t - playEnd - 0.9 - used * 0.13) / 0.45) : settle;
       used++;
       if (pop <= 0) continue;
-      const color = bandColor(value), lift = (1 - pop) * 18 * k;
+      const color = o.palette.at(value), lift = (1 - pop) * 18 * k;
       g.save();
       g.globalAlpha = pop;
       g.strokeStyle = "rgba(255,255,255,0.75)";
@@ -235,7 +236,7 @@ export function createFilm(o: FilmInput) {
 
     const final = s.peak > 0.5;
     const value = Math.round((hot[i0].mph + (hot[i1].mph - hot[i0].mph) * mix) * (1 - s.peak) + best.mph * s.peak);
-    const color = bandColor(value), x = 646 * u, w = 394 * u;
+    const color = o.palette.at(value), x = 646 * u, w = 394 * u;
     panel(c, x, y, w, 154 * u, color);
     g.textAlign = "left";
     g.textBaseline = "alphabetic";
@@ -262,6 +263,10 @@ export function createFilm(o: FilmInput) {
 
   return {
     seconds,
+    /** Plays up to `t` without drawing, so a later piece of the film matches a single pass. */
+    seek(t: number) {
+      step(t);
+    },
     /** The frame at `t` seconds. Called in order it plays; jumping restarts the streamlines. */
     draw(g: CanvasRenderingContext2D, t: number) {
       const s = step(t);
@@ -281,7 +286,7 @@ export function createFilm(o: FilmInput) {
       g.save();
       g.globalAlpha = ease((t - 0.7) / 0.8);
       const run = field.run.toLocaleString("en-US", { weekday: "short", hour: "numeric" }).replace(",", "").toUpperCase();
-      bandLegend(c, 42 * k, L.legend * k, 996 * k, BANDS, `WIND GUSTS (MPH) · NOAA ${field.model} · ${run} RUN`);
+      bandLegend(c, 42 * k, L.legend * k, 996 * k, o.palette.bands, `WIND GUSTS (MPH) · NOAA ${field.model} · ${run} RUN`);
       g.font = `500 ${11 * k}px ${fonts.body}`;
       g.fillStyle = "rgba(255,255,255,0.5)";
       g.textAlign = "left";

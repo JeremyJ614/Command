@@ -1,8 +1,9 @@
 // Runs on a render machine (GitHub Actions or Modal). It signs in with a one-render pass, or with
 // the run's own identity token, so no secret is stored there.
 // Public logs: print ids and states only, never a job's contents.
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
-import { spawn } from "node:child_process";
+import { appendFileSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { cpus } from "node:os";
 
 const APP = "https://jays-wx-command.vercel.app";
 const temp = process.env.RUNNER_TEMP ?? ".";
@@ -21,21 +22,15 @@ async function call(body) {
 const list = (s) => (s ?? "").replace(/[[\]"\s]/g, "").split(",").filter(Boolean);
 const output = (k, v) => process.env.GITHUB_OUTPUT && appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`);
 
-async function render(job) {
-  const { chromium } = await import("playwright");
-  const server = spawn("npx", ["next", "start", "-p", "3000"], { stdio: "ignore", detached: true });
-  let browser;
+async function drawPiece(chromium, job) {
+  // A browser each, so every piece gets its own processor cores.
+  // Google Chrome can write H.264; the map draws on the CPU.
+  const browser = await chromium.launch({ channel: "chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   try {
-    for (let i = 0; i < 60; i++) {
-      if (await fetch("http://localhost:3000/render").then((r) => r.ok, () => false)) break;
-      await new Promise((r) => setTimeout(r, 1000));
-    }
-    // Google Chrome is on the runner and can write H.264; the map draws on the CPU.
-    browser = await chromium.launch({ channel: "chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
     const page = await browser.newPage({ viewport: { width: 412, height: 915 }, timezoneId: "America/New_York" });
     await page.addInitScript((j) => (window.__job = j), job);
     await page.goto("http://localhost:3000/render");
-    const shown = setInterval(async () => console.log("progress", Math.round(100 * (await page.evaluate(() => window.__progress ?? 0).catch(() => 0))), "%"), 60_000);
+    const shown = setInterval(async () => console.log("piece", job.part, Math.round(100 * (await page.evaluate(() => window.__progress ?? 0).catch(() => 0))), "%"), 60_000);
     try {
       await page.waitForFunction(() => window.__done || window.__error, null, { timeout: 50 * 60_000, polling: 2000 });
     } finally {
@@ -45,7 +40,44 @@ async function render(job) {
     if (out.error) throw new Error(out.error);
     return out.done;
   } finally {
-    await browser?.close();
+    await browser.close();
+  }
+}
+
+async function put(url, file, type) {
+  const r = await fetch(url, { method: "PUT", headers: { "Content-Type": type }, body: readFileSync(file) });
+  if (!r.ok) throw new Error(`upload refused (${r.status})`);
+}
+
+async function render(job) {
+  const { chromium } = await import("playwright");
+  const server = spawn("npx", ["next", "start", "-p", "3000"], { stdio: "ignore", detached: true });
+  try {
+    for (let i = 0; i < 60; i++) {
+      if (await fetch("http://localhost:3000/render").then((r) => r.ok, () => false)) break;
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    // One piece per four cores (RENDER_CORES is what the machine was promised).
+    const count = Math.max(1, Math.min(8, Math.floor(Number(process.env.RENDER_CORES ?? cpus().length) / 4)));
+    console.log("drawing in", count, "pieces");
+    const done = await Promise.all(Array.from({ length: count }, (_, part) => drawPiece(chromium, { spec: job.spec, size: job.size, part, parts: count })));
+    const files = done.map((d, i) => {
+      const file = `${temp}/piece${i}.mp4`;
+      writeFileSync(file, Buffer.from(d.video, "base64"));
+      return file;
+    });
+    let video = files[0];
+    if (count > 1) {
+      video = `${temp}/film.mp4`;
+      writeFileSync(`${temp}/pieces.txt`, files.map((f) => `file '${f}'`).join("\n"));
+      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", `${temp}/pieces.txt`, "-c", "copy", "-movflags", "+faststart", video]);
+    }
+    const thumb = `${temp}/thumb.jpg`;
+    writeFileSync(thumb, Buffer.from(done[count - 1].thumb, "base64"));
+    await put(job.video, video, "video/mp4");
+    await put(job.thumb, thumb, "image/jpeg");
+    return { bytes: statSync(video).size, note: done[0].note };
+  } finally {
     try { process.kill(-server.pid); } catch {}
   }
 }

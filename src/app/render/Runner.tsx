@@ -7,36 +7,40 @@ import { stillFrame } from "@/studio/cover";
 import { SIZES, encode } from "@/studio/export";
 import { gather, makeFilm, makeScene } from "@/studio/wind/build";
 
-type Job = { spec: CloudSpec; size: CloudSize; video: string; thumb: string };
+type Job = { spec: CloudSpec; size: CloudSize; part: number; parts: number };
 declare global {
   interface Window {
     __job?: Job;
-    __done?: { bytes: number; note: string | null };
+    __done?: { video: string; thumb: string | null; note: string | null };
     __error?: string;
     __progress?: number;
   }
 }
 
-async function put(url: string, blob: Blob) {
-  const r = await fetch(url, { method: "PUT", headers: { "Content-Type": blob.type }, body: blob });
-  if (!r.ok) throw new Error(`Upload refused (${r.status})`);
-}
+const base64 = (blob: Blob) =>
+  new Promise<string>((ok, no) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(",")[1]);
+    r.onerror = () => no(new Error("The file couldn't be read"));
+    r.readAsDataURL(blob);
+  });
 
+/** Draws one piece of the film. Several of these run side by side and the pieces are joined. */
 async function run(job: Job, el: HTMLCanvasElement) {
-  const { spec } = job;
+  const { spec, part, parts: count } = job;
   const ratio = SIZES.find((x) => x.id === job.size)!.ratio;
-  const parts = await gather({ selection: spec.selection, style: spec.style, hours: spec.hours, ratio, detail: spec.width > 1080 }, () => {});
+  const parts = await gather({ selection: spec.selection, style: spec.style, hours: spec.hours, ratio, detail: spec.width > 1080, colors: spec.colors }, () => {});
   el.width = spec.width;
   el.height = Math.round((spec.width * ratio) / 2) * 2;
   const g = el.getContext("2d")!;
   const scene = makeScene(parts, spec.terrain, spec.lift);
   const film = makeFilm(parts, scene, { width: el.width, height: el.height, seconds: spec.seconds, title: spec.title });
-  const video = await encode(el, spec.seconds, (t) => film.draw(g, t), (p) => (window.__progress = p), new AbortController().signal, CLOUD_BYTES);
-  const thumb = await stillFrame(el, () => film.draw(g, spec.seconds - 0.05));
+  const total = Math.round(spec.seconds * 30), from = Math.floor((total * part) / count), to = Math.floor((total * (part + 1)) / count);
+  for (let i = 0; i < from; i++) film.seek(i / 30);
+  const video = await encode(el, spec.seconds, (t) => film.draw(g, t), (p) => (window.__progress = p), new AbortController().signal, CLOUD_BYTES, from, to);
+  const thumb = part === count - 1 ? await base64(await stillFrame(el, () => film.draw(g, spec.seconds - 0.05))) : null;
   scene.dispose();
-  await put(job.video, video);
-  await put(job.thumb, thumb);
-  return { bytes: video.size, note: parts.plate.provider === "mapbox" ? null : "Made with the free backup map." };
+  return { video: await base64(video), thumb, note: parts.plate.provider === "mapbox" ? null : "Made with the free backup map." };
 }
 
 export function Runner() {
