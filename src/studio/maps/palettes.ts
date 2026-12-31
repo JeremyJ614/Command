@@ -20,6 +20,7 @@ export const PALETTES = {
   doutlook: p("Drought outlook", ["Drought persists", "#a0782c"], ["Drought improves", "#e3d3b0"], ["Drought ends", "#9bc26b"], ["Drought develops", "#ffd43b"]),
   usdm: p("US Drought Monitor", ["Abnormally Dry", "#ffff00"], ["Moderate Drought", "#fcd37f"], ["Severe Drought", "#ffaa00"], ["Extreme Drought", "#e60000"], ["Exceptional Drought", "#730000"]),
   outage: p("Power outages", ["1 to 99 out", "#a67a1e"], ["100 to 999 out", "#e0a93a"], ["1,000 to 9,999 out", "#ff7a3d"], ["10,000 to 49,999 out", "#ff3b30"], ["50,000 or more out", "#ff4fa3"]),
+  sun: p("Sun and twilight", ["Sunrise", "#f5c86b"], ["Sunset", "#ff7a3d"], ["Solar noon", "#fff3c4"], ["First light", "#7cc4ff"], ["Last light", "#9a8cff"], ["Dark sky", "#5b4bd6"]),
   fall: p("Fall color", ["Just turned", "#b6d94c"], ["A few weeks in", "#f0a030"], ["Six weeks or more", "#c4301c"]),
 };
 export type PaletteId = keyof typeof PALETTES;

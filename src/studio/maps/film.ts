@@ -3,10 +3,10 @@
  * towns settle over it and the camera keeps drifting. Words and panels live outside the map stage.
  */
 import { backdrop, shade } from "../backdrop";
-import { drawBrand } from "../brand";
-import { TEXT, alpha, ease, halo, smooth, titleBlock, type Ctx } from "../broadcast";
+import { TEXT, ease, halo, smooth, titleBlock, type Ctx } from "../broadcast";
 import { toBox } from "../geo";
 import type { Film } from "../items/types";
+import { foot } from "../painted";
 import type { Rect } from "../scene3d";
 import type { Stage } from "../stage";
 import { flags, type Flag } from "./board";
@@ -114,17 +114,7 @@ export function mapFilm(o: MapFilm): Film {
       g.translate(0, (1 - a) * 40 * k);
       o.panel(c, { x: 40 * k, y: L.panel * k, w: 1000 * k, h: L.panelH * k }, t);
       g.restore();
-      g.save();
-      g.globalAlpha = ease((t - 0.7) / 0.8);
-      g.textAlign = "left";
-      g.font = `700 ${13 * k}px ${font.mono}`;
-      g.fillStyle = alpha(TEXT, 0.72);
-      g.fillText(o.source.toUpperCase(), 42 * k, H - 34 * k, 690 * k);
-      g.font = `500 ${11 * k}px ${font.body}`;
-      g.fillStyle = "rgba(255,255,255,0.5)";
-      g.fillText(stage.credit, 42 * k, H - 14 * k, 690 * k);
-      g.restore();
-      drawBrand(g, W, H, stage.logo, font.body);
+      foot(c, W, H, t, o.source, stage.credit, stage.logo);
     },
     dispose: () => scene.dispose(),
   };

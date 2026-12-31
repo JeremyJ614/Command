@@ -29,8 +29,10 @@ export type Ready = {
 export type Studio = {
   options: Option[];
   seconds: { choices: number[]; value: number };
-  /** The area it opens with: the owner's own, a fixed start, or none (nothing to choose). */
-  area: "mine" | "none" | Selection;
+  /** The area it opens with: the owner's own, one single place, a fixed start, or none (nothing to choose). */
+  area: "mine" | "place" | "none" | Selection;
+  /** No map in it, so no map to choose. */
+  mapless?: boolean;
   gather(ask: Ask, progress: Progress): Promise<Ready>;
 };
 

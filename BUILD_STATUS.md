@@ -7,7 +7,7 @@
 4. Background rendering (GitHub runners), Ready alerts, Gallery, templates, Morning Pack: DONE. Taps render on Modal: 32 cores, the film drawn in 8 pieces and joined (Modal GPUs need a payment card on the account, so renders stay on CPU).
 5. Sections, reorder, rename, color controls, templates: DONE
 6. SPC Outlook, Severe Probability, Warnings Watches & Advisories, Warnings & Reports, Live Severe Weather: DONE
-7. Climate Outlooks (all CPC), US Drought Monitor, Power Outages, Fall Color playback: DONE; next: fall statistics, daylight
+7. Climate Outlooks (all CPC), US Drought Monitor, Power Outages, Fall Color playback, Fall Statistics (both designs), Daylight Tracker: DONE
 8. Daily Brief, astronomy, storm timing, imported posters
 9. Imported videos
 10. Warning videos, counters, tornado tracks, three-day risk
@@ -33,6 +33,9 @@
 - One studio screen (`src/components/studio/Studio.tsx`) runs every item. An item is a `Studio` object in `src/studio/items/` (options, length, area, `gather` -> `film`), listed in `items/index.ts` and `src/lib/catalog.ts`. The render machine, templates and Morning Pack use the same object (`CloudSpec.item` + `values`).
 - 3D maps: `stage.ts` (map, ground, borders, layout) + `maps/scene.ts` (painted, raised layers) + `maps/film.ts` (camera, sweep, towns) + a panel such as `maps/ladder.ts`. Panels sit under the map stage, never on it.
 - Colors: `maps/palettes.ts`, editable in Settings through `src/studio/colors.ts`.
+
+## Painted scenes (no map)
+`src/studio/painted.ts` (`plateFilm`, `placeOf`, `zoneOf`) plus `src/studio/sky/` (skies, clouds, storms, trees, sun, NASA moon; brought over from the Weather Center's own art). `area: "place"` items show only My places and city search; `mapless: true` hides the map picker.
 
 ## Free-limit ledger
 - Outages and fall reports: read by the phone from the Weather repository's public `outages` (300 KB, every 30 min) and `data` branches on GitHub. Read only; nothing there is changed.

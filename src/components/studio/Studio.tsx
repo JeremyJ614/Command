@@ -53,7 +53,7 @@ function Room({ id, hub, title: heading, blurb, item, memory: was }: Props & { i
   const tints = JSON.stringify(colors);
   const [values, setValues] = useState<Values>(() => fit(item.options, was.values));
   const [own, setOwn] = useState<Selection | null>(was.selection ?? null);
-  const selection = item.area === "mine" ? mine : (own ?? (item.area === "none" ? mine : item.area));
+  const selection = item.area === "mine" ? mine : (own ?? (item.area === "none" || item.area === "place" ? mine : item.area));
   const [size, setSize] = useState<SizeId>(was.size ?? "feed");
   const [quality, setQuality] = useState<QualityId>(was.quality ?? "sharp");
   const [seconds, setSeconds] = useState(item.seconds.choices.includes(was.seconds ?? 0) ? was.seconds! : item.seconds.value);
@@ -301,15 +301,15 @@ function Room({ id, hub, title: heading, blurb, item, memory: was }: Props & { i
 
       {item.area !== "none" && (
         <section className="glow" style={{ ["--g" as string]: "169, 139, 255" }}>
-          <p className={s.label}>Area</p>
-          <AreaPicker value={selection} onChange={(v) => { drop(); if (item.area === "mine") setArea(v); else setOwn(v); }} />
+          <p className={s.label}>{item.area === "place" ? "Place" : "Area"}</p>
+          <AreaPicker placeOnly={item.area === "place"} value={selection} onChange={(v) => { drop(); if (item.area === "mine") setArea(v); else setOwn(v); }} />
         </section>
       )}
 
-      <section className="glow" style={{ ["--g" as string]: "242, 199, 92" }}>
+      {!item.mapless && <section className="glow" style={{ ["--g" as string]: "242, 199, 92" }}>
         <p className={s.label}>Map</p>
         <StylePicker value={style} onChange={(v) => { drop(); savePrefs({ style: v }); }} />
-      </section>
+      </section>}
 
       <section className="glow">
         <div className={s.group}>

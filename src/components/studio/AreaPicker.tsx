@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { REGIONS, loadStates, type Selection, type Spot, type State } from "@/studio/places";
+import { REGIONS, loadCities, loadStates, type City, type Selection, type Spot, type State } from "@/studio/places";
 import { savePrefs, usePrefs } from "@/studio/store";
 import s from "./ui.module.css";
 
@@ -17,10 +17,12 @@ export function locate() {
 
 const MILES = [60, 120, 250];
 
-export function AreaPicker({ value, onChange }: { value: Selection; onChange: (v: Selection) => void }) {
-  const [tab, setTab] = useState<"regions" | "states" | "places">(value.kind === "spot" ? "places" : "regions");
+export function AreaPicker({ value, onChange, placeOnly }: { value: Selection; onChange: (v: Selection) => void; /** One single place, never a region. */ placeOnly?: boolean }) {
+  const [tab, setTab] = useState<"regions" | "states" | "places">(placeOnly || value.kind === "spot" ? "places" : "regions");
   const [states, setStates] = useState<State[]>([]);
   const [error, setError] = useState("");
+  const [cities, setCities] = useState<City[]>([]), [find, setFind] = useState("");
+  const found = find.trim().length > 1 ? cities.filter((c) => c[0].toLowerCase().startsWith(find.trim().toLowerCase())).slice(0, 6) : [];
   const { spots } = usePrefs();
   useEffect(() => { loadStates().then(setStates).catch((e: Error) => setError(e.message)); }, []);
   const chosen = value.kind === "states" ? value.states : [];
@@ -35,11 +37,11 @@ export function AreaPicker({ value, onChange }: { value: Selection; onChange: (v
 
   return (
     <div className={s.group}>
-      <div className={s.seg}>
+      {!placeOnly && <div className={s.seg}>
         {(["regions", "states", "places"] as const).map((t) => (
           <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>{t === "regions" ? "Regions" : t === "states" ? "States" : "My places"}</button>
         ))}
-      </div>
+      </div>}
       {tab === "regions" && (
         <div className={s.chips}>
           {REGIONS.map((r) => (
@@ -66,7 +68,10 @@ export function AreaPicker({ value, onChange }: { value: Selection; onChange: (v
             <button type="button" className={s.chip} aria-pressed={value.kind === "spot" && value.spot.name === "My location"} onClick={here}>Use my location</button>
             {spots.map((x) => <button key={x.name} type="button" className={s.chip} aria-pressed={isSpot(x)} onClick={() => spot(x)}>{x.name}</button>)}
           </div>
-          {value.kind === "spot" && (
+          <input type="search" value={find} placeholder="Find a city" aria-label="Find a city" onFocus={() => { loadCities().then(setCities).catch((e: Error) => setError(e.message)); }} onChange={(e) => setFind(e.target.value)} />
+          {found.length > 0 && <div className={s.chips}>{found.map((c) => <button key={`${c[0]}${c[1]}${c[2]}`} type="button" className={s.chip} aria-pressed={isSpot({ name: c[0], lat: c[3], lon: c[2] })} onClick={() => { spot({ name: c[0], lat: c[3], lon: c[2] }); setFind(""); }}>{c[0]}, {c[1]}</button>)}</div>}
+          {placeOnly && <p className="hint">{value.kind === "spot" ? `Showing ${value.spot.name}.` : "Showing the biggest city in your chosen states until you pick a place."}</p>}
+          {!placeOnly && value.kind === "spot" && (
             <div className={s.seg}>
               {MILES.map((m) => <button key={m} type="button" aria-pressed={miles === m} onClick={() => onChange({ ...value, miles: m })}>{m} miles</button>)}
             </div>

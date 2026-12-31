@@ -12,6 +12,8 @@ export const ITEMS: Item[] = [
   { id: "drought", hub: "pages", title: "US Drought Monitor", blurb: "This week's drought map with the share of any state or region in each level.", href: "/social-pages/drought", section: "Climate and hazards", tint: "255, 170, 0" },
   { id: "outages", hub: "pages", title: "Power Outages", blurb: "Counties raised by how many customers are out, with the hardest-hit places.", href: "/social-pages/outages", section: "Climate and hazards", tint: "255, 122, 61" },
   { id: "fall-map", hub: "videos", title: "Fall Color Playback", blurb: "The season's first-color reports sweep south as the land turns gold and red.", href: "/social-videos/fall-map", section: "Season and climate", tint: "240, 160, 48" },
+  { id: "fall-stats", hub: "pages", title: "Fall Statistics", blurb: "The season in numbers over a valley in full color, in two designs.", href: "/social-pages/fall-stats", section: "Climate and hazards", tint: "196, 48, 28" },
+  { id: "daylight", hub: "pages", title: "Daylight Tracker", blurb: "The sun travels its whole day over a real horizon, with every sky of the year under it.", href: "/social-pages/daylight", section: "Sky and space", tint: "255, 198, 90" },
   { id: "wind-3d", hub: "videos", title: "3D Wind Gusts", blurb: "Forecast gusts over 3D terrain with streaming wind, pressure centres and city values.", href: "/social-videos/wind-3d", section: "Forecast", tint: "92, 132, 236" },
 ];
 export const itemsIn = (hub: HubId) => ITEMS.filter((x) => x.hub === hub);
