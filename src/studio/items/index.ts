@@ -39,6 +39,11 @@ const LOAD: Record<string, () => Promise<Studio>> = {
   "snow-chance": () => import("./winter").then((m) => m.snowChance),
   "ice-forecast": () => import("./winter").then((m) => m.iceForecast),
   "winter-impact": () => import("./winter").then((m) => m.winterImpact),
+  "rain-normal": () => import("./ground").then((m) => m.rainDeparture),
+  "soil-moisture": () => import("./ground").then((m) => m.soil),
+  "heat-risk": () => import("./heatrisk").then((m) => m.heatRisk),
+  "fire-weather": () => import("./firewx").then((m) => m.fireWeather),
+  "tropical-areas": () => import("./tropics").then((m) => m.development),
   "severe-live": () => import("./live").then((m) => m.severeLive),
 };
 export const loadItem = (id: string): Promise<Studio> => {

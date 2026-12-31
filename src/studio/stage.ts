@@ -51,7 +51,7 @@ export function tracePath(g: CanvasRenderingContext2D | OffscreenCanvasRendering
   g.closePath();
 }
 
-type Ask = { selection: Selection; style: StyleId; layout: Layout; detail: boolean };
+type Ask = { selection: Selection; /** An open stretch of map, such as an ocean, in place of the selection. */ bounds?: Bounds; style: StyleId; layout: Layout; detail: boolean };
 const held = new Map<string, Promise<Stage>>();
 
 /** Built once per area, map and shape; changing the data on top reuses it. */
@@ -68,10 +68,10 @@ export function loadStage(ask: Ask, progress: (label: string, p: number) => void
   return p;
 }
 
-async function build({ selection, style, layout, detail }: Ask, progress: (label: string, p: number) => void): Promise<Stage> {
+async function build({ selection, bounds, style, layout, detail }: Ask, progress: (label: string, p: number) => void): Promise<Stage> {
   progress("Loading places", 0.04);
   const [states, cities, outlines, logo, fonts] = await Promise.all([loadStates(), selection.kind === "spot" && selection.miles <= 90 ? loadTowns() : loadCities(), loadOutlines(), loadLogo(), broadcastFonts()]);
-  const { box, focus } = mapBox(boundsOf(selection, states), layout);
+  const { box, focus } = mapBox(bounds ?? boundsOf(selection, states), layout);
   const depth = (box.y1 - box.y0) / (box.x1 - box.x0);
   const cols = 480, rows = Math.round(cols * depth), elevCols = 768, elevRows = Math.round(elevCols * depth);
   // Long side capped at 4096, which every current phone can hold.
@@ -80,10 +80,11 @@ async function build({ selection, style, layout, detail }: Ask, progress: (label
   const [plate, elevation] = await Promise.all([basemapPlate(style, box, plateW, Math.round(plateW * depth)), elevationGrid(box, elevCols, elevRows)]);
 
   const g = new OffscreenCanvas(cols, rows).getContext("2d", { willReadFrequently: true })!;
-  const chosen = (s: State) => selection.kind === "states" && selection.states.includes(s.id);
+  const chosen = (s: State) => !bounds && selection.kind === "states" && selection.states.includes(s.id);
   g.beginPath();
-  if (selection.kind === "states") for (const st of states) if (chosen(st)) for (const ring of st.rings) tracePath(g, box, ring, cols, rows);
-  if (selection.kind === "spot") {
+  if (bounds) g.rect(0, 0, cols, rows);
+  else if (selection.kind === "states") for (const st of states) if (chosen(st)) for (const ring of st.rings) tracePath(g, box, ring, cols, rows);
+  if (!bounds && selection.kind === "spot") {
     const [u0, v0, u1, v1] = focus;
     g.ellipse(((u0 + u1) / 2) * cols, ((v0 + v1) / 2) * rows, ((u1 - u0) / 2) * cols, ((v1 - v0) / 2) * rows, 0, 0, Math.PI * 2);
   }
@@ -91,7 +92,7 @@ async function build({ selection, style, layout, detail }: Ask, progress: (label
   const px = g.getImageData(0, 0, cols, rows).data;
   const place = (ring: Line): Line => ring.map(([lon, lat]) => toBox(box, lon, lat));
   // Glowing gold suits a few states; on a big region it buries the data, so borders stay quiet there.
-  const picked = states.filter(chosen), wide = picked.length > 8;
+  const picked = states.filter(chosen), wide = !!bounds || picked.length > 8;
   return {
     box, depth, focus, layout, selection, plate, elevation, elevCols, elevRows, relief: relief(box), cols, rows, states, fonts, logo,
     mask: Uint8Array.from({ length: cols * rows }, (_, i) => px[i * 4 + 3]),

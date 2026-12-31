@@ -42,6 +42,12 @@ export const PALETTES = {
   iceamt: p("Ice amounts", ["Glaze", "#7fd6e8"], [".10″", "#8f9bff"], [".25″", "#c77bff"], [".50″", "#ff5fb4"], [".75″", "#ff5a63"], ["1″+", "#ffc24a"]),
   iceodds: p("Ice chances", ["10%", "#4d6fb0"], ["20%", "#5a8fd0"], ["30%", "#7fb6ee"], ["40%", "#a8d4ff"], ["50%", "#d0c8ff"], ["60%", "#c99bff"], ["70%", "#e070e8"], ["80%", "#ff5fb4"], ["90%+", "#ff5a63"]),
   wssi: p("Winter impacts", ["Below minor", "#b9cddd"], ["Minor", "#faf5a3"], ["Moderate", "#f7962f"], ["Major", "#e61f26"], ["Extreme", "#8a55c8"]),
+  raindry: p("Drier than normal rain", ["Near normal", "#c9c3b4"], ["A little dry", "#e8cf8a"], ["Dry", "#e0a043"], ["Very dry", "#c4622a"], ["Driest", "#8f2320"]),
+  rainwet: p("Wetter than normal rain", ["Near normal", "#c9c3b4"], ["A little wet", "#8fdca0"], ["Wet", "#27b6a0"], ["Very wet", "#2f86f0"], ["Wettest", "#8a4bf0"]),
+  soil: p("Soil moisture", ["Very dry", "#8c3b1e"], ["Dry", "#d08a45"], ["Fair", "#d9cf86"], ["Moist", "#63c08a"], ["Wet", "#2a9fd6"], ["Soaked", "#3b4fe0"]),
+  heatrisk: p("Heat risk", ["Little to none", "#4fbf7a"], ["Minor", "#ffe35a"], ["Moderate", "#ff9a2e"], ["Major", "#f0302e"], ["Extreme", "#b43ae0"]),
+  firewx: p("Fire weather", ["A few dry storms", "#b98a4e"], ["Dry storms", "#e07a2a"], ["Elevated", "#ffb02e"], ["Critical", "#ff4a2e"], ["Extreme", "#ff3fd0"]),
+  nhcodds: p("Tropical development", ["Low chance", "#ffe04a"], ["Medium chance", "#ff9a2e"], ["High chance", "#ff3b3b"]),
   fall: p("Fall color", ["Just turned", "#b6d94c"], ["A few weeks in", "#f0a030"], ["Six weeks or more", "#c4301c"]),
 };
 export type PaletteId = keyof typeof PALETTES;
