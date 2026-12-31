@@ -7,7 +7,7 @@
 4. Background rendering (GitHub runners), Ready alerts, Gallery, templates, Morning Pack: DONE. Taps render on Modal: 32 cores, the film drawn in 8 pieces and joined (Modal GPUs need a payment card on the account, so renders stay on CPU).
 5. Sections, reorder, rename, color controls, templates: DONE
 6. SPC Outlook, Severe Probability, Warnings Watches & Advisories, Warnings & Reports, Live Severe Weather: DONE
-7. CPC, drought, outages, fall, daylight
+7. Climate Outlooks (all CPC), US Drought Monitor, Power Outages, Fall Color playback: DONE; next: fall statistics, daylight
 8. Daily Brief, astronomy, storm timing, imported posters
 9. Imported videos
 10. Warning videos, counters, tornado tracks, three-day risk
@@ -35,6 +35,7 @@
 - Colors: `maps/palettes.ts`, editable in Settings through `src/studio/colors.ts`.
 
 ## Free-limit ledger
+- Outages and fall reports: read by the phone from the Weather repository's public `outages` (300 KB, every 30 min) and `data` branches on GitHub. Read only; nothing there is changed.
 - CPC outlooks (NWS map service, about 650 KB, kept 30 minutes) and the Drought Monitor (NDMC's ArcGIS layer, 200 KB, kept an hour): read by the phone.
 - Live alerts: `api.weather.gov` active list (160 KB) decides what is in effect; NWS map service lends county shapes; storm reports from `iem.weather.im`. All read by the phone, kept 1 to 3 minutes.
 - SPC and NWS outlooks: read by the phone straight from spc.noaa.gov and mapservices.weather.noaa.gov (both allow it), kept 5 minutes. Nothing through Vercel.

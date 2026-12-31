@@ -140,6 +140,93 @@ export function tiles(c: Ctx, b: Spot, t: number, list: Tile[], cols: number, ro
   });
 }
 
+export type Rank = { label: string; note?: string; value: number; text: string; color: string };
+/** The biggest of anything, as bars that grow in order. */
+export function ranks(c: Ctx, b: Spot, t: number, rows: Rank[]) {
+  const { g, u, font } = c, most = Math.max(...rows.map((r) => r.value), 1e-9), h = b.h / Math.max(1, rows.length);
+  g.save();
+  g.textBaseline = "alphabetic";
+  rows.forEach((r, i) => {
+    const k = ease((t - i * 0.12) / 0.8), y = b.y + i * h, bar = Math.min(9 * u, h * 0.2), glow = vivid(r.color, 0.5), size = Math.min(24, (h / u) * 0.56);
+    g.globalAlpha = k;
+    g.textAlign = "right";
+    g.font = `800 ${size * 1.08 * u}px ${font.display}`;
+    g.fillStyle = "#fff";
+    g.fillText(r.text, b.x + b.w, y + h * 0.58);
+    const room = b.w - g.measureText(r.text).width - 16 * u;
+    g.textAlign = "left";
+    g.font = `700 ${size * u}px ${font.display}`;
+    g.fillStyle = TEXT;
+    g.fillText(r.label, b.x, y + h * 0.58, room);
+    if (r.note) {
+      const w = g.measureText(r.label).width + 10 * u;
+      g.font = `500 ${size * 0.68 * u}px ${font.body}`;
+      g.fillStyle = alpha(TEXT, 0.65);
+      if (w + g.measureText(r.note).width < room) g.fillText(r.note, b.x + w, y + h * 0.58);
+    }
+    g.fillStyle = "rgba(255,255,255,0.09)";
+    g.beginPath();
+    g.roundRect(b.x, y + h * 0.7, b.w, bar, bar / 2);
+    g.fill();
+    const fill = g.createLinearGradient(b.x, 0, b.x + b.w * (r.value / most), 0);
+    fill.addColorStop(0, alpha(glow, 0.55));
+    fill.addColorStop(1, glow);
+    g.fillStyle = fill;
+    g.shadowColor = glow;
+    g.shadowBlur = 10 * u;
+    g.beginPath();
+    g.roundRect(b.x, y + h * 0.7, Math.max(bar, b.w * (r.value / most) * k), bar, bar / 2);
+    g.fill();
+    g.shadowBlur = 0;
+  });
+  g.restore();
+}
+
+/** One giant number that counts up, with its words under it. */
+export function counter(c: Ctx, x: number, y: number, w: number, t: number, value: number, words: string, color: string, size = 92) {
+  const { g, u, font } = c, full = Math.round(value).toLocaleString("en-US"), glow = vivid(color, 0.5);
+  g.save();
+  g.globalAlpha *= ease(t / 0.5);
+  g.textBaseline = "alphabetic";
+  g.textAlign = "left";
+  let s = size;
+  for (; s > 30; s -= 2) {
+    g.font = `800 ${s * u}px ${font.display}`;
+    if (g.measureText(full).width <= w) break;
+  }
+  g.fillStyle = "#fff";
+  g.shadowColor = alpha(glow, 0.85);
+  g.shadowBlur = 26 * u;
+  g.fillText(Math.round(value * ease(t / 1.6)).toLocaleString("en-US"), x, y);
+  g.shadowBlur = 0;
+  g.font = `700 ${19 * u}px ${font.mono}`;
+  g.fillStyle = glow;
+  g.fillText(words.toUpperCase(), x, y + 30 * u, w);
+  g.restore();
+}
+
+/** A row of color keys for a panel's foot. */
+export function keys(c: Ctx, x: number, y: number, w: number, t: number, list: { label: string; color: string }[]) {
+  const { g, u, font } = c, each = w / list.length;
+  g.save();
+  g.textAlign = "left";
+  g.textBaseline = "middle";
+  list.forEach((k, i) => {
+    g.globalAlpha = ease((t - i * 0.08) / 0.5);
+    g.fillStyle = k.color;
+    g.shadowColor = vivid(k.color, 0.5);
+    g.shadowBlur = 10 * u;
+    g.beginPath();
+    g.roundRect(x + i * each, y - 7 * u, 14 * u, 14 * u, 4 * u);
+    g.fill();
+    g.shadowBlur = 0;
+    g.font = `500 ${16 * u}px ${font.body}`;
+    g.fillStyle = alpha(TEXT, 0.85);
+    g.fillText(k.label, x + i * each + 21 * u, y + u, each - 28 * u);
+  });
+  g.restore();
+}
+
 export type Row = { color: string; head: string; text: string; time: string };
 /** The newest reports, one line each, sliding in. */
 export function feed(c: Ctx, b: Spot, t: number, rows: Row[], empty: string) {

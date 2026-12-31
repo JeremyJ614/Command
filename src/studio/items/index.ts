@@ -9,6 +9,8 @@ const LOAD: Record<string, () => Promise<Studio>> = {
   "warnings-reports": () => import("./live").then((m) => m.warnReports),
   climate: () => import("./climate").then((m) => m.climate),
   drought: () => import("./climate").then((m) => m.drought),
+  outages: () => import("./outages").then((m) => m.outages),
+  "fall-map": () => import("./fall").then((m) => m.fallMap),
   "severe-live": () => import("./live").then((m) => m.severeLive),
 };
 export const loadItem = (id: string): Promise<Studio> => {
