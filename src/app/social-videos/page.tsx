@@ -14,7 +14,7 @@ export default function Page() {
         <h2>3D Wind Gusts</h2>
         <p className="hint" style={{ marginTop: 6 }}>Forecast gusts over 3D terrain with streaming wind, pressure centres and city values.</p>
       </Link>
-      <p className="hint">The other videos arrive phase by phase after your review of this one.</p>
+      <p className="hint">More videos arrive in the coming phases.</p>
     </main>
   );
 }

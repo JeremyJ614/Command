@@ -1,0 +1,75 @@
+// Runs on GitHub Actions. Signs in with the run's own identity token, so no secret is stored there.
+// Public logs: print ids and states only, never a job's contents.
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+
+const APP = "https://jays-wx-command.vercel.app";
+const temp = process.env.RUNNER_TEMP ?? ".";
+const jobFile = `${temp}/job.json`;
+
+async function call(body) {
+  const t = await fetch(`${process.env.ACTIONS_ID_TOKEN_REQUEST_URL}&audience=wx-command`, { headers: { Authorization: `bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` } });
+  const { value } = await t.json();
+  const r = await fetch(`${APP}/api/runner`, { method: "POST", headers: { Authorization: `Bearer ${value}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(`app answered ${r.status}`);
+  return r.json();
+}
+const list = (s) => (s ?? "").replace(/[[\]"\s]/g, "").split(",").filter(Boolean);
+const output = (k, v) => appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`);
+
+async function render(job) {
+  const { chromium } = await import("playwright");
+  const server = spawn("npx", ["next", "start", "-p", "3000"], { stdio: "ignore", detached: true });
+  let browser;
+  try {
+    for (let i = 0; i < 60; i++) {
+      if (await fetch("http://localhost:3000/render").then((r) => r.ok, () => false)) break;
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    // Google Chrome is on the runner and can write H.264; the map draws on the CPU.
+    browser = await chromium.launch({ channel: "chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+    const page = await browser.newPage({ viewport: { width: 412, height: 915 }, timezoneId: "America/New_York" });
+    await page.addInitScript((j) => (window.__job = j), job);
+    await page.goto("http://localhost:3000/render");
+    const shown = setInterval(async () => console.log("progress", Math.round(100 * (await page.evaluate(() => window.__progress ?? 0).catch(() => 0))), "%"), 60_000);
+    try {
+      await page.waitForFunction(() => window.__done || window.__error, null, { timeout: 50 * 60_000, polling: 2000 });
+    } finally {
+      clearInterval(shown);
+    }
+    const out = await page.evaluate(() => ({ done: window.__done, error: window.__error }));
+    if (out.error) throw new Error(out.error);
+    return out.done;
+  } finally {
+    await browser?.close();
+    try { process.kill(-server.pid); } catch {}
+  }
+}
+
+const [step, arg] = process.argv.slice(2);
+if (step === "plan") {
+  const { ids } = await call({ action: "plan", ids: list(process.env.IDS) });
+  output("ids", JSON.stringify(ids));
+  console.log(ids.length, "to render");
+} else if (step === "claim") {
+  const { job, mapbox } = await call({ action: "claim", id: arg });
+  output("go", job ? "yes" : "no");
+  if (job) {
+    console.log(`::add-mask::${mapbox}`);
+    writeFileSync(jobFile, JSON.stringify(job));
+    writeFileSync(".env.local", `NEXT_PUBLIC_MAPBOX_TOKEN=${mapbox}\n`);
+  }
+} else if (step === "render") {
+  try {
+    const done = await render(JSON.parse(readFileSync(jobFile, "utf8")));
+    await call({ action: "done", id: arg, ...done });
+    console.log("done", done.bytes, "bytes");
+  } catch (e) {
+    await call({ action: "fail", id: arg, note: String(e.message).split("\n")[0] });
+    throw e;
+  }
+} else if (step === "failed") {
+  await call({ action: "fail", id: arg, note: "The render machine stopped early." });
+} else if (step === "notify") {
+  await call({ action: "notify", ids: list(process.env.IDS) });
+}

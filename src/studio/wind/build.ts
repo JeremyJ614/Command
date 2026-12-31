@@ -12,7 +12,7 @@ import { frameLayout } from "./layout";
 import { WindScene } from "./scene";
 
 export type Spec = { selection: Selection; style: StyleId; hours: number; ratio: number; detail: boolean };
-export type Parts = { spec: Spec; box: Box; plate: Plate; elevation: Float32Array; elevCols: number; elevRows: number; field: Field; mask: Uint8Array; texMask: Uint8Array<ArrayBuffer>; lines: [number, number][][]; outlines: [number, number][][]; focus: [number, number, number, number]; fonts: Fonts; cities: City[]; logo: HTMLImageElement; states: State[] };
+export type Parts = { spec: Spec; box: Box; plate: Plate; elevation: Float32Array; elevCols: number; elevRows: number; field: Field; mask: Uint8Array; texMask: Uint8Array<ArrayBuffer>; lines: [number, number][][]; outlines: [number, number][][]; focus: [number, number, number, number]; fonts: Fonts; cities: City[]; logo: HTMLImageElement; states: State[]; loaded: number };
 
 /**
  * The map covers the whole picture; the chosen area (`focus`) lands inside the layout's stage.
@@ -78,7 +78,7 @@ export async function gather(spec: Spec, progress: (label: string, p: number) =>
   const lines = [...states.filter((s) => !chosen(s)).flatMap((s) => s.rings), ...outlines].map(place);
   const own = states.filter(chosen).flatMap((s) => s.rings).map(place);
   return {
-    spec, box, focus, plate, elevation, elevCols, elevRows, field, mask, texMask, lines, outlines: own, fonts, logo, states,
+    loaded: Date.now(), spec, box, focus, plate, elevation, elevCols, elevRows, field, mask, texMask, lines, outlines: own, fonts, logo, states,
     cities: sel.kind === "states" ? cities.filter((c) => sel.states.includes(c[1])) : cities,
   };
 }

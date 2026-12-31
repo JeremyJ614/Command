@@ -4,7 +4,7 @@
 1. Foundation and go-live: DONE (theme, fonts, branding, icon, Storm Diamonds menu, PIN lock, PWA)
 2. Map and studio engine: DONE (9 maps + 3D terrain, Mapbox capped at 10,000/month then MapLibre, location checkboxes, both sizes, on-phone export)
 3. First new screen: 3D wind video: DONE (broadcast look from the Weather Center, `src/studio/broadcast.ts`: reuse it for every video and graphic)
-4. Background rendering (Modal, GitHub), alerts, gallery, Morning Pack
+4. Background rendering (GitHub runners), Ready alerts, Gallery, templates, Morning Pack: DONE. Modal GPU lane: still to add.
 5. Sections, reorder, rename, color controls, templates
 6. SPC outlooks, severe probability, warnings and reports, live severe page
 7. CPC, drought, outages, fall, daylight
@@ -23,11 +23,18 @@
 - Supabase project `Command` (`qlokpxdhsnhmewjnlugw`): `unlock_attempts` table (PIN rate limit).
 - Vercel env: APP_PIN, DEVICE_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_MAPBOX_TOKEN.
 
+- Render flow: phone -> `/api/cloud` -> `render.yml` (one runner per video) -> `/api/runner` (GitHub OIDC, no stored secret) -> private bucket `renders` -> web push.
+- Supabase tables `recipes`, `renders`, `push_subs` (RLS, service role only).
+- Vercel env also: VAPID_PUBLIC, VAPID_PRIVATE, GH_DISPATCH_TOKEN.
+
 ## Free-limit ledger
 - Functions: `/api/unlock` only (runs once per device). Every page is static; the lock is a routing rule.
 - Stored: brand images and icons (~1 MB), map outlines and city list (`public/geo`). Database: PIN tries, kept one day.
 - Wind data: GitHub Action `wind.yml` 4 times a day (free, public repo) replaces the orphan `data` branch; the phone reads it from raw.githubusercontent.com, never through Vercel.
-- Video rendering and map drawing happen on the phone; no Vercel CPU.
+- Video rendering happens on the phone or on free GitHub runners (public repo); no Vercel CPU.
+- `/api/cloud` and `/api/runner`: a few short calls per video, no polling, no cron on Vercel. The daily Morning Pack cron is GitHub's (09:07 UTC).
+- Stored videos: at most 700 MB or 14 days (Supabase free storage is 1 GB). New dependency: web-push (server only).
+- Cloud renders use up to 2 Mapbox loads each, outside the phone's own counter.
 - Dependencies for the map and export engine: mapbox-gl, maplibre-gl, mediabunny (browser only).
 
 ## Commands

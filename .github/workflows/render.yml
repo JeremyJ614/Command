@@ -1,0 +1,70 @@
+name: Render videos
+
+# Free on a public repository. One machine per video, up to four at once.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: Render ids, comma separated (empty makes the Morning Pack)
+        required: false
+        default: ""
+  schedule:
+    - cron: "7 9 * * *" # about 4-5 AM Eastern, after the newest wind run
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ids: ${{ steps.plan.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: node scripts/runner.mjs plan
+        env:
+          IDS: ${{ inputs.ids }}
+
+  render:
+    needs: plan
+    if: needs.plan.outputs.ids != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - id: claim
+        run: node scripts/runner.mjs claim "${{ matrix.id }}"
+      - if: steps.claim.outputs.go == 'yes'
+        run: |
+          npm ci --no-audit --no-fund
+          npm i --no-save --no-audit --no-fund playwright@1.56
+          npm run build
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - if: steps.claim.outputs.go == 'yes'
+        run: node scripts/runner.mjs render "${{ matrix.id }}"
+      - if: failure() || cancelled()
+        run: node scripts/runner.mjs failed "${{ matrix.id }}"
+
+  notify:
+    needs: [plan, render]
+    if: always() && needs.plan.outputs.ids != '' && needs.plan.outputs.ids != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/runner.mjs notify
+        env:
+          IDS: ${{ needs.plan.outputs.ids }}

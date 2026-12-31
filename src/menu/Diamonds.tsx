@@ -13,6 +13,7 @@ const ITEMS = [
   { to: "/social-videos", label: "Social Videos", icon: "video", glow: "92, 132, 236" },
   { to: "/social-pages", label: "Social Pages", icon: "pages", glow: "150, 116, 232" },
   { to: "/editor", label: "Editor", icon: "editor", glow: "242, 199, 92" },
+  { to: "/gallery", label: "Gallery", icon: "gallery", glow: "96, 214, 160" },
   { to: "/", label: "Home", icon: "home", glow: "70, 200, 230" },
   { to: "/settings", label: "Settings", icon: "settings", glow: "188, 108, 148" },
 ];

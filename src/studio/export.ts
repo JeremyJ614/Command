@@ -26,10 +26,10 @@ export async function bestSize(want: number, ratio: number) {
   throw new Error("This browser can't make video files. Chrome on your phone can.");
 }
 
-export async function encode(canvas: HTMLCanvasElement, seconds: number, draw: (t: number) => void, progress: (p: number) => void, signal: AbortSignal) {
+export async function encode(canvas: HTMLCanvasElement, seconds: number, draw: (t: number) => void, progress: (p: number) => void, signal: AbortSignal, maxBytes = Infinity) {
   const fps = 30, frames = Math.round(seconds * fps);
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target: new BufferTarget() });
-  const source = new CanvasSource(canvas, { codec: "avc", bitrate: bitrate(canvas.width, canvas.height), keyFrameInterval: 2 });
+  const source = new CanvasSource(canvas, { codec: "avc", bitrate: Math.min(bitrate(canvas.width, canvas.height), Math.floor((maxBytes * 8) / seconds)), keyFrameInterval: 2 });
   output.addVideoTrack(source, { frameRate: fps });
   await output.start();
   for (let i = 0; i < frames; i++) {

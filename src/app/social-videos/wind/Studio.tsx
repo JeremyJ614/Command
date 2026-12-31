@@ -6,6 +6,8 @@ import { StylePicker } from "@/components/studio/StylePicker";
 import s from "@/components/studio/ui.module.css";
 import { QUALITIES, SIZES, bestSize, encode, type QualityId, type SizeId } from "@/studio/export";
 import { savePrefs, usePrefs } from "@/studio/store";
+import { cloud, keepInGallery } from "@/studio/cloud";
+import { stillFrame } from "@/studio/cover";
 import { defaultTitle, gather, makeFilm, makeScene, type Parts } from "@/studio/wind/build";
 
 const HOURS = [{ h: 24, label: "24 hours" }, { h: 48, label: "48 hours" }, { h: 120, label: "5 days" }];
@@ -40,6 +42,9 @@ export function Studio() {
   const clock = useRef(0);
   const scrub = useRef<HTMLInputElement>(null);
   const stop = useRef<AbortController | null>(null);
+  const ahead = useRef<{ from: Parts; full: Promise<Parts> } | null>(null);
+  const cover = useRef<Blob | null>(null);
+  const [note, setNote] = useState("");
   const ratio = SIZES.find((x) => x.id === size)!.ratio;
   const area = JSON.stringify(selection);
 
@@ -56,6 +61,18 @@ export function Studio() {
     }, 350); // several taps in a row cost one map load
     return () => { live = false; clearTimeout(wait); };
   }, [area, style, hours, ratio, retry]);
+
+  // While you watch the preview, the full-detail map loads in the background, so making the file starts at once.
+  useEffect(() => {
+    if (!parts || quality === "hd") return;
+    const wait = setTimeout(() => {
+      if (ahead.current?.from === parts) return;
+      const full = gather({ ...parts.spec, detail: true }, () => {});
+      full.catch(() => { ahead.current = null; });
+      ahead.current = { from: parts, full };
+    }, 4000);
+    return () => clearTimeout(wait);
+  }, [parts, quality]);
 
   // 2. The preview: the same drawing code as the export, at screen size.
   useEffect(() => {
@@ -106,7 +123,7 @@ export function Studio() {
       lock = await navigator.wakeLock?.request("screen").catch(() => undefined);
       const want = QUALITIES.find((q) => q.id === quality)!.width;
       const out = await bestSize(want, ratio);
-      const sharp = out.width > 1080 ? await gather({ ...parts.spec, detail: true }, () => {}) : parts;
+      const sharp = out.width > 1080 ? await (ahead.current?.from === parts ? ahead.current.full : gather({ ...parts.spec, detail: true }, () => {})) : parts;
       const el = document.createElement("canvas");
       el.width = out.width;
       el.height = out.height;
@@ -122,6 +139,7 @@ export function Studio() {
           file = new File([blob], `wind-${stamp}-${out.width}x${out.height}.png`, { type: "image/png" });
         } else {
           const blob = await encode(el, seconds, (t) => film.draw(g, t), setExporting, ctl.signal);
+          cover.current = await stillFrame(el, () => film.draw(g, seconds - 0.05));
           file = new File([blob], `wind-${stamp}-${out.width}x${out.height}.mp4`, { type: "video/mp4" });
         }
         setMade({ url: URL.createObjectURL(file), file, note: `${out.width} × ${out.height}, ${(file.size / 1e6).toFixed(1)} MB${out.width < want ? " (the largest this phone can encode)" : ""}` });
@@ -137,6 +155,26 @@ export function Studio() {
   }
 
   const share = () => made && navigator.share({ files: [made.file] }).catch(() => {});
+
+  const name = title.trim() || (parts ? defaultTitle(parts) : "Wind gusts");
+  const spec = { selection, style, hours, seconds, title, terrain, lift, width: quality === "hd" ? 1080 : 1440 };
+  async function ask(label: string, work: () => Promise<unknown>) {
+    setNote("Sending…");
+    try {
+      await work();
+      setNote(label);
+    } catch (e) {
+      setNote((e as Error).message);
+    }
+  }
+  const keep = () => made && cover.current && ask("Saved to your gallery.", () => keepInGallery(name, size, made.file, cover.current!));
+
+  // What to know before posting.
+  const age = parts ? (parts.spec.hours && Math.round((parts.loaded - parts.field.run.getTime()) / 3_600_000)) : 0;
+  const warnings = parts ? [
+    age > 12 ? `The newest forecast run is ${age} hours old.` : "",
+    parts.plate.provider !== "mapbox" ? "Your map provider didn't answer, so the free backup map is used." : "",
+  ].filter(Boolean) : [];
 
   return (
     <main className="wrap">
@@ -182,6 +220,7 @@ export function Studio() {
           <div className={s.row}>
             <button type="button" className="btn btn-gold" onClick={() => save(made.file, made.url)}>Save to phone</button>
             {typeof navigator !== "undefined" && "share" in navigator && <button type="button" className="btn" onClick={share}>Share</button>}
+            {made.file.type.startsWith("video") && made.file.size < 50e6 && <button type="button" className="btn" onClick={keep}>Keep in gallery</button>}
             <button type="button" className="btn" onClick={drop}>Back to preview</button>
           </div>
         </section>
@@ -191,6 +230,27 @@ export function Studio() {
         <button type="button" className="btn btn-gold" disabled={!parts || exporting !== null} onClick={() => produce("video")}>Make video</button>
         <button type="button" className="btn" disabled={!parts || exporting !== null} onClick={() => produce("cover")}>Save this frame</button>
       </div>
+
+      {warnings.length > 0 && (
+        <section className="glow" style={{ ["--g" as string]: "255, 190, 90" }}>
+          <p className={s.label}>Check before posting</p>
+          {warnings.map((w) => <p key={w} className="hint">{w}</p>)}
+        </section>
+      )}
+
+      <section className="glow" style={{ ["--g" as string]: "96, 214, 160" }}>
+        <p className={s.label}>Make it without your phone</p>
+        <p className="hint" style={{ marginBottom: 10 }}>A free render machine builds it and sends it to your Gallery. You can close the app.</p>
+        <div className={s.row}>
+          <button type="button" className="btn btn-gold" onClick={() => ask("Queued. It lands in your Gallery in a few minutes.", () => cloud({ action: "render", name, spec, sizes: [size] }))}>Render {size === "feed" ? "Feed" : "Stories"}</button>
+          <button type="button" className="btn" onClick={() => ask("Both sizes queued.", () => cloud({ action: "render", name, spec, sizes: ["feed", "story"] }))}>Both sizes</button>
+        </div>
+        <div className={s.row} style={{ marginTop: 10 }}>
+          <button type="button" className="btn" onClick={() => ask("Saved as a template.", () => cloud({ action: "save", name, spec, sizes: [size] }))}>Save template</button>
+          <button type="button" className="btn" onClick={() => ask("Added to your Morning Pack.", () => cloud({ action: "save", name, spec, sizes: [size], morning: true }))}>Add to Morning Pack</button>
+        </div>
+        {note && <p className="hint" role="status" style={{ marginTop: 10 }}>{note}</p>}
+      </section>
 
       <section className="glow">
         <div className={s.group}>
