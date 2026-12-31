@@ -209,11 +209,11 @@ export function bandLegend(c: Ctx, x: number, y: number, w: number, bands: { fro
 }
 
 /** Text with a dark halo, readable on any map. */
-export function halo(c: Ctx, text: string, x: number, y: number, o: { font: string; color: string; glow?: string; width?: number }) {
+export function halo(c: Ctx, text: string, x: number, y: number, o: { font: string; color: string; glow?: string; width?: number; align?: CanvasTextAlign }) {
   const { g, u } = c;
   g.save();
   g.font = o.font;
-  g.textAlign = "center";
+  g.textAlign = o.align ?? "center";
   g.textBaseline = "alphabetic";
   g.lineJoin = "round";
   g.lineWidth = (o.width ?? 7) * u;

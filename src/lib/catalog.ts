@@ -43,6 +43,8 @@ export const ITEMS: Item[] = [
   { id: "lake-effect", hub: "videos", title: "Lake Effect from Space", blurb: "Cloud streets rise off the Great Lakes in 3D, the radar bands come ashore, then the snow they left.", href: "/social-videos/lake-effect", section: "Earth from space", tint: "124, 224, 255" },
   { id: "chase-replay", hub: "videos", title: "Storm Chase Replay", blurb: "One of your own chases as a film: the whole drive, then each tornado close up on the radar's real scans.", href: "/social-videos/chase-replay", section: "Storm chasing", tint: "245, 200, 107" },
   { id: "chase-3d", hub: "videos", title: "Storm Chase Replay 3D", blurb: "The same chase with the storms standing over the map as tall as the radar measured them.", href: "/social-videos/chase-3d", section: "Storm chasing", tint: "255, 106, 106" },
+  { id: "week-ahead", hub: "videos", title: "The Week Ahead", blurb: "Seven days pass over one town, hour by hour, under the sky, sun and moon each hour will really have.", href: "/social-videos/week-ahead", section: "Forecast", tint: "124, 196, 255" },
+  { id: "warming-stripes", hub: "videos", title: "Warming Stripes", blurb: "Every year since 1895 at any place: a wall of stripes that stands up in 3D, then gathers into decades.", href: "/social-videos/warming-stripes", section: "Climate and hazards", tint: "255, 106, 106" },
   { id: "wind-3d", hub: "videos", title: "3D Wind Gusts", blurb: "Forecast gusts over 3D terrain with streaming wind, pressure centres and city values.", href: "/social-videos/wind-3d", section: "Forecast", tint: "92, 132, 236" },
 ];
 export const itemsIn = (hub: HubId) => ITEMS.filter((x) => x.hub === hub);
