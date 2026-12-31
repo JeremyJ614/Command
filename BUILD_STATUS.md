@@ -8,7 +8,7 @@
 5. Sections, reorder, rename, color controls, templates: DONE
 6. SPC Outlook, Severe Probability, Warnings Watches & Advisories, Warnings & Reports, Live Severe Weather: DONE
 7. Climate Outlooks (all CPC), US Drought Monitor, Power Outages, Fall Color playback, Fall Statistics (both designs), Daylight Tracker: DONE
-8. Daily Brief, Storm Timing: DONE. Next: Astronomy (page), then posters Alert of the Hour, Storm Report Heat Grid, Snow Leaderboard, Hurricane Name Tracker (posters move, so they go in Social Videos)
+8. Daily Brief, Storm Timing, Astronomy (page), Alert of the Hour (poster): DONE. Next: posters Storm Report Heat Grid, Snow Leaderboard, Hurricane Name Tracker (posters move, so they go in Social Videos)
 9. Imported videos
 10. Warning videos, counters, tornado tracks, three-day risk
 11. Rain, future radar, 3D snow, hail, rainfall and flood maps
@@ -42,6 +42,8 @@
 `src/studio/painted.ts` (`plateFilm`, `placeOf`, `zoneOf`) plus `src/studio/sky/` (skies, clouds, storms, trees, sun, NASA moon; brought over from the Weather Center's own art). `area: "place"` items show only My places and city search; `mapless: true` hides the map picker.
 
 ## Free-limit ledger
+- `public/sky/stars.json` (89 KB, d3-celestial data, BSD licence beside it): real star chart, one cached static file.
+- Radar: `src/studio/radar.ts` reads NOAA's national mosaic straight from the phone (one picture per map), turns it back into dBZ and paints it in the editable `radar` palette. Reuse it for every radar item.
 - Outages and fall reports: read by the phone from the Weather repository's public `outages` (300 KB, every 30 min) and `data` branches on GitHub. Read only; nothing there is changed.
 - CPC outlooks (NWS map service, about 650 KB, kept 30 minutes) and the Drought Monitor (NDMC's ArcGIS layer, 200 KB, kept an hour): read by the phone.
 - Live alerts: `api.weather.gov` active list (160 KB) decides what is in effect; NWS map service lends county shapes; storm reports from `iem.weather.im`. All read by the phone, kept 1 to 3 minutes.

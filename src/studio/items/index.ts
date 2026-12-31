@@ -13,6 +13,8 @@ const LOAD: Record<string, () => Promise<Studio>> = {
   "fall-map": () => import("./fall").then((m) => m.fallMap),
   "fall-stats": () => import("./fallstats").then((m) => m.fallStats),
   daylight: () => import("./daylight").then((m) => m.daylight),
+  "alert-hour": () => import("./alerthour").then((m) => m.alertHour),
+  astronomy: () => import("./astronomy").then((m) => m.astronomy),
   brief: () => import("./brief").then((m) => m.brief),
   timing: () => import("./timing").then((m) => m.timing),
   "severe-live": () => import("./live").then((m) => m.severeLive),

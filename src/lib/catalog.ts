@@ -19,6 +19,7 @@ export const ITEMS: Item[] = [
   { id: "daylight", hub: "pages", title: "Daylight Tracker", blurb: "Where the sun stands right now over a real horizon, with every sky of the year under it.", href: "/social-pages/daylight", section: "Sky and space", tint: "255, 198, 90" },
   { id: "brief", hub: "pages", title: "Daily Brief", blurb: "The next 24 hours in four windows, each with its real light and weather.", href: "/social-pages/brief", section: "Daily posts", tint: "76, 201, 240" },
   { id: "timing", hub: "pages", title: "Storm Timing", blurb: "Two days as one long sky, with every storm chance standing in it as a cloud.", href: "/social-pages/timing", section: "Severe weather", tint: "249, 115, 22" },
+  { id: "astronomy", hub: "pages", title: "Astronomy Tonight", blurb: "The real sky over any town tonight: stars, constellations, planets and the moon in their true places.", href: "/social-pages/astronomy", section: "Sky and space", tint: "154, 140, 255" },
   // Videos (and posters, which move too). An item can have a page and a video.
   { id: "spc-outlook", hub: "videos", title: "SPC Outlook", blurb: "Threat level, tornado, hail and wind for Days 1 to 3, raised off a 3D map.", href: "/social-videos/spc-outlook", section: "Severe weather", tint: "116, 214, 157" },
   { id: "severe-probability", hub: "videos", title: "Severe Probability", blurb: "The chance of severe storms, Days 1 to 7, in your five plain-word steps.", href: "/social-videos/severe-probability", section: "Severe weather", tint: "255, 111, 97" },
@@ -33,6 +34,7 @@ export const ITEMS: Item[] = [
   { id: "brief", hub: "videos", title: "Daily Brief", blurb: "The next 24 hours through four windows, each with its real light and weather.", href: "/social-videos/brief", section: "Daily posts", tint: "76, 201, 240" },
   { id: "timing", hub: "videos", title: "Storm Timing", blurb: "Two days as one long sky, with every storm chance standing in it as a cloud.", href: "/social-videos/timing", section: "Severe weather", tint: "249, 115, 22" },
   { id: "fall-map", hub: "videos", title: "Fall Color Playback", blurb: "The season's first-color reports sweep south as the land turns gold and red.", href: "/social-videos/fall-map", section: "Season and climate", tint: "240, 160, 48" },
+  { id: "alert-hour", hub: "videos", title: "Alert of the Hour", blurb: "Moving poster: the most dangerous alert in the country, lit up with live radar and a real countdown.", href: "/social-videos/alert-hour", section: "Posters", tint: "255, 90, 99" },
   { id: "wind-3d", hub: "videos", title: "3D Wind Gusts", blurb: "Forecast gusts over 3D terrain with streaming wind, pressure centres and city values.", href: "/social-videos/wind-3d", section: "Forecast", tint: "92, 132, 236" },
 ];
 export const itemsIn = (hub: HubId) => ITEMS.filter((x) => x.hub === hub);

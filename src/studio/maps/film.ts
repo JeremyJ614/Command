@@ -122,14 +122,14 @@ export function mapFilm(o: MapFilm): Film {
 }
 
 /** The best-known towns on the map, those under the data first. */
-export function townsOver(stage: Stage, level: (u: number, v: number) => number, color: (level: number) => string): Place[] {
+export function townsOver(stage: Stage, level: (u: number, v: number) => number, color: (level: number) => string, bearings = 40): Place[] {
   const seen = new Set<string>();
   return stage.cities.flatMap(([name, , lon, lat, pop], i) => {
     const [u, v] = toBox(stage.box, lon, lat);
     if (u < 0 || u > 1 || v < 0 || v > 1 || seen.has(name)) return [];
     const l = level(u, v);
     // Off the data only the very largest cities stay, for bearings.
-    if (l < 0 && i > 40) return [];
+    if (l < 0 && i > bearings) return [];
     seen.add(name);
     return [{ name, u, v, color: l < 0 ? "#8fa3d8" : color(l), rank: Math.log10(pop) + (l + 1) * 0.9 }];
   });

@@ -24,6 +24,7 @@ export const PALETTES = {
   brief: p("Daily brief", ["Rain", "#4cc9f0"], ["High", "#ff7a3d"], ["Low", "#7cc4ff"], ["Wind", "#59e0c2"], ["Alerts and risk", "#ff5a63"], ["Sun", "#f5c86b"], ["Moon", "#cdd6ff"]),
   timing: p("Storm timing risk", ["High", "#d946ef"], ["Moderate", "#ef4444"], ["Enhanced", "#f97316"], ["Slight", "#eab308"], ["Marginal", "#86efac"], ["None", "#4ade80"]),
   timinghaz: p("Storm timing hazards", ["Tornado", "#ef4444"], ["Wind", "#22d3ee"], ["Hail", "#a855f7"]),
+  radar: p("Radar", ["Light rain", "#2f7fd6"], ["Steady rain", "#19c7a4"], ["Moderate rain", "#27d04b"], ["Heavy rain", "#ffe14a"], ["Very heavy rain", "#ff8a1f"], ["Intense rain, hail", "#f0243a"], ["Large hail likely", "#ff63f0"]),
   fall: p("Fall color", ["Just turned", "#b6d94c"], ["A few weeks in", "#f0a030"], ["Six weeks or more", "#c4301c"]),
 };
 export type PaletteId = keyof typeof PALETTES;
