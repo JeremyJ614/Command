@@ -236,8 +236,8 @@ export function pulse(c: Ctx, x: number, y: number, t: number, i: number, streng
   g.save();
   g.globalCompositeOperation = "lighter";
   const core = g.createRadialGradient(x, y, 0, x, y, size * 2.2);
-  core.addColorStop(0, `rgba(255,205,120,${0.62 * strength})`);
-  core.addColorStop(0.35, `rgba(255,190,90,${0.22 * strength})`);
+  core.addColorStop(0, `rgba(255,205,120,${0.4 * strength})`);
+  core.addColorStop(0.35, `rgba(255,190,90,${0.14 * strength})`);
   core.addColorStop(1, "rgba(255,190,90,0)");
   g.fillStyle = core;
   g.fillRect(x - size * 2.2, y - size * 2.2, size * 4.4, size * 4.4);

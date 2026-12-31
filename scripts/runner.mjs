@@ -2,7 +2,7 @@
 // the run's own identity token, so no secret is stored there.
 // Public logs: print ids and states only, never a job's contents.
 import { appendFileSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { execFileSync, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { cpus } from "node:os";
 
 const APP = "https://jays-wx-command.vercel.app";
@@ -49,6 +49,28 @@ async function put(url, file, type) {
   if (!r.ok) throw new Error(`upload refused (${r.status})`);
 }
 
+/** Joins the pieces end to end without re-encoding them. */
+export async function join(buffers) {
+  const { ALL_FORMATS, BufferSource, BufferTarget, EncodedPacketSink, EncodedVideoPacketSource, Input, Mp4OutputFormat, Output } = await import("mediabunny");
+  const out = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target: new BufferTarget() });
+  const source = new EncodedVideoPacketSource("avc");
+  out.addVideoTrack(source, { frameRate: 30 });
+  await out.start();
+  let offset = 0;
+  for (const buffer of buffers) {
+    const track = await new Input({ formats: ALL_FORMATS, source: new BufferSource(buffer) }).getPrimaryVideoTrack();
+    const decoderConfig = await track.getDecoderConfig();
+    let end = 0;
+    for await (const packet of new EncodedPacketSink(track).packets()) {
+      await source.add(packet.clone({ timestamp: packet.timestamp + offset }), { decoderConfig });
+      end = Math.max(end, packet.timestamp + packet.duration);
+    }
+    offset += end;
+  }
+  await out.finalize();
+  return Buffer.from(out.target.buffer);
+}
+
 async function render(job) {
   const { chromium } = await import("playwright");
   const server = spawn("npx", ["next", "start", "-p", "3000"], { stdio: "ignore", detached: true });
@@ -61,17 +83,9 @@ async function render(job) {
     const count = Math.max(1, Math.min(8, Math.floor(Number(process.env.RENDER_CORES ?? cpus().length) / 4)));
     console.log("drawing in", count, "pieces");
     const done = await Promise.all(Array.from({ length: count }, (_, part) => drawPiece(chromium, { spec: job.spec, size: job.size, part, parts: count })));
-    const files = done.map((d, i) => {
-      const file = `${temp}/piece${i}.mp4`;
-      writeFileSync(file, Buffer.from(d.video, "base64"));
-      return file;
-    });
-    let video = files[0];
-    if (count > 1) {
-      video = `${temp}/film.mp4`;
-      writeFileSync(`${temp}/pieces.txt`, files.map((f) => `file '${f}'`).join("\n"));
-      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", `${temp}/pieces.txt`, "-c", "copy", "-movflags", "+faststart", video]);
-    }
+    const pieces = done.map((d) => Buffer.from(d.video, "base64"));
+    const video = `${temp}/film.mp4`;
+    writeFileSync(video, count > 1 ? await join(pieces) : pieces[0]);
     const thumb = `${temp}/thumb.jpg`;
     writeFileSync(thumb, Buffer.from(done[count - 1].thumb, "base64"));
     await put(job.video, video, "video/mp4");

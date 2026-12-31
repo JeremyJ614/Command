@@ -165,21 +165,6 @@ export function createFilm(o: FilmInput) {
       pulse(c, ...scene.project(at.u, at.v), t, 0, settle * (1 - s.peak * 2));
     } else peaks.forEach((p, i) => pulse(c, ...scene.project(p.u, p.v), t, i, ease((t - playEnd - 0.7 - i * 0.2) / 0.5)));
 
-    // The model's own lows and highs.
-    for (const [lon, lat, mb, kind] of s.peak > 0.4 ? [] : field.centres[Math.round(s.frame)]) {
-      const [u, v] = toBox(o.box, lon, lat);
-      if (u < 0.08 || u > 0.92 || v < 0.08 || v > 0.92) continue;
-      const [x, y] = scene.project(u, v, 0.03);
-      if (!free(x - 36 * k, y - 46 * k, 72 * k, 74 * k)) continue;
-      taken.push([x - 36 * k, y - 46 * k, 72 * k, 74 * k]);
-      const color = kind === "L" ? "#ff4a64" : "#4f8bff";
-      g.save();
-      g.globalAlpha = settle;
-      halo(c, kind, x, y + 6 * k, { font: `800 ${66 * k}px ${fonts.display}`, color, glow: color, width: 9 });
-      halo(c, `${mb} MB`, x, y + 27 * k, { font: `700 ${16 * k}px ${fonts.mono}`, color: TEXT, width: 5 });
-      g.restore();
-    }
-
     const tall = L.H > 1500;
     const limit = s.peak > 0.5 ? (tall ? 13 : 10) : tall ? 8 : 6;
     let used = 0;
@@ -218,6 +203,27 @@ export function createFilm(o: FilmInput) {
       g.fillStyle = color;
       g.fillRect(x - 17 * k, y - 27 * k + lift, 34 * k, 4 * k);
       halo(c, name, x, y - 74 * k + lift, { font: `700 ${17 * k}px ${fonts.mono}`, color: TEXT, width: 6 });
+      g.restore();
+    }
+
+    // The model's own lows and highs.
+    // Only the two deepest lows and two strongest highs, and never over a town's value.
+    const all = s.peak > 0.4 ? [] : [...field.centres[Math.round(s.frame)]];
+    const main = [
+      ...all.filter((x) => x[3] === "L").sort((a, b) => a[2] - b[2]).slice(0, 2),
+      ...all.filter((x) => x[3] !== "L").sort((a, b) => b[2] - a[2]).slice(0, 2),
+    ];
+    for (const [lon, lat, mb, kind] of main) {
+      const [u, v] = toBox(o.box, lon, lat);
+      if (u < 0.08 || u > 0.92 || v < 0.08 || v > 0.92) continue;
+      const [x, y] = scene.project(u, v, 0.03);
+      if (!free(x - 36 * k, y - 46 * k, 72 * k, 74 * k)) continue;
+      taken.push([x - 36 * k, y - 46 * k, 72 * k, 74 * k]);
+      const color = kind === "L" ? "#ff4a64" : "#4f8bff";
+      g.save();
+      g.globalAlpha = settle;
+      halo(c, kind, x, y + 6 * k, { font: `800 ${54 * k}px ${fonts.display}`, color, glow: color, width: 9 });
+      halo(c, `${mb} MB`, x, y + 27 * k, { font: `700 ${16 * k}px ${fonts.mono}`, color: TEXT, width: 5 });
       g.restore();
     }
   }

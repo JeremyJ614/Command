@@ -7,6 +7,18 @@ import { sample, type Field } from "./data";
 import type { Palette } from "./ramp";
 
 export type View = { frame: number; peak: number; rise: number; pitch: number; bearing: number; zoom: number };
+/** Brings a basemap to a dim, even level whatever its style (bright satellite cloud or near black). */
+function exposureFor(plate: HTMLCanvasElement) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 48;
+  const g = c.getContext("2d", { willReadFrequently: true })!;
+  g.drawImage(plate, 0, 0, 48, 48);
+  const d = g.getImageData(0, 0, 48, 48).data;
+  let sum = 0;
+  for (let i = 0; i < d.length; i += 4) sum += 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+  return Math.min(1.7, Math.max(0.34, 0.15 / Math.max(0.01, sum / (48 * 48 * 255))));
+}
+
 export type SceneInput = {
   palette: Palette;
   plate: HTMLCanvasElement;
@@ -57,24 +69,29 @@ void main(){
 const LAND_FS = `${COMMON}
 uniform sampler2D uPlate, uRamp, uMask;
 uniform vec3 uEye;
+uniform float uExposure;
 in vec2 vUv; in vec3 vN; in vec3 vW;
 out vec4 o;
 void main(){
   float g = gustAt(vUv);
   vec3 wind = texture(uRamp, vec2(g / 128.0, 0.5)).rgb;
-  vec3 base = texture(uPlate, vUv).rgb;
+  // Every basemap, bright or dark, is brought to the same level so the data reads on top of it.
+  vec3 base = texture(uPlate, vUv).rgb * uExposure;
   float lum = dot(base, vec3(0.3, 0.59, 0.11));
-  float a = smoothstep(3.0, 26.0, g) * 0.86;
-  vec3 c = mix(base * 1.45, wind * (0.86 + 0.7 * lum) + base * 0.22, a);
+  float soft = lum > 0.22 ? 0.22 + (lum - 0.22) * 0.28 : lum;
+  base *= soft / max(lum, 0.001);
+  lum = soft;
+  float a = smoothstep(3.0, 26.0, g) * 0.84;
+  vec3 c = mix(base, wind * (0.74 + 0.9 * lum) + base * 0.14, a);
   // Fine relief from the elevation itself, sharper than the mesh.
   vec2 tx = 1.0 / vec2(textureSize(uElev, 0));
   float dx = texture(uElev, vUv + vec2(tx.x,0)).r - texture(uElev, vUv - vec2(tx.x,0)).r;
   float dy = texture(uElev, vUv + vec2(0,tx.y)).r - texture(uElev, vUv - vec2(0,tx.y)).r;
-  c *= clamp(1.0 + (dx + dy) * 9.0 * uTerrain, 0.66, 1.45);
+  c *= clamp(1.0 + (dx + dy) * 8.0 * uTerrain, 0.74, 1.28);
   vec3 n = normalize(vN), l = normalize(vec3(-0.55, 0.72, -0.42)), v = normalize(uEye - vW);
-  c *= 0.62 + 0.70 * max(dot(n, l), 0.0);
-  c += vec3(1.0, 0.93, 0.8) * pow(max(dot(reflect(-l, n), v), 0.0), 30.0) * 0.2;
-  c += vec3(0.35, 0.45, 1.0) * pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.18;
+  c *= 0.66 + 0.5 * max(dot(n, l), 0.0);
+  c += vec3(1.0, 0.93, 0.8) * pow(max(dot(reflect(-l, n), v), 0.0), 30.0) * 0.07;
+  c += vec3(0.35, 0.45, 1.0) * pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.12;
   // Contour every 10 mph once it is windy.
   float k = g / 10.0, f = fract(k);
   float line = 1.0 - smoothstep(0.0, fwidth(k) * 1.3, min(f, 1.0 - f));
@@ -84,6 +101,9 @@ void main(){
   c = mix(mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.55) * 0.6, c, chosen);
   // The map dissolves into the stage at its edges.
   float e = smoothstep(0.0, 0.13, min(vUv.x, 1.0 - vUv.x)) * smoothstep(0.0, 0.11, min(vUv.y, 1.0 - vUv.y));
+  // Highlights roll off instead of clipping to white.
+  float top = max(c.r, max(c.g, c.b));
+  if (top > 0.72) c *= (0.72 + (top - 0.72) / (1.0 + (top - 0.72) * 2.6)) / top;
   o = vec4(c * e, e);
 }`;
 
@@ -136,6 +156,7 @@ export class WindScene {
   private loaded = [-1, -1];
   private vp = new Float32Array(16);
   private seed = 1;
+  private exposure = 1;
   private particles = new Float32Array(PARTICLES * TRAIL * 2);
   private age = new Float32Array(PARTICLES);
   private life = new Float32Array(PARTICLES);
@@ -146,6 +167,7 @@ export class WindScene {
   private h = 1;
 
   constructor(private input: SceneInput) {
+    this.exposure = exposureFor(input.plate);
     const gl = this.canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
     if (!gl) throw new Error("This phone's browser can't draw 3D (WebGL2 is off).");
     this.gl = gl;
@@ -401,6 +423,7 @@ export class WindScene {
 
     let at = this.uniforms(this.land, mix);
     gl.uniform3fv(at("uEye"), eye);
+    gl.uniform1f(at("uExposure"), this.exposure);
     gl.bindVertexArray(this.vaoTop);
     gl.drawElements(gl.TRIANGLES, this.counts.top, gl.UNSIGNED_INT, 0);
 
@@ -451,7 +474,7 @@ export class WindScene {
     gl.uniform1f(at("uAbove"), 0.013);
     // A wide faint pass for the glow, then the bright thread.
     gl.uniform1f(at("uWidth"), 7.5 * k);
-    gl.uniform4f(at("uColor"), 1, 1, 1, 0.13);
+    gl.uniform4f(at("uColor"), 1, 1, 1, 0.08);
     gl.drawArrays(gl.TRIANGLES, 0, n / FLOW);
     gl.uniform1f(at("uWidth"), 2.6 * k);
     gl.uniform4f(at("uColor"), 1, 1, 1, 0.95);

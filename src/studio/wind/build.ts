@@ -31,6 +31,9 @@ function mapBox(bounds: Bounds, ratio: number) {
   return { box, focus: [(focus.x0 - box.x0) / width, (focus.y0 - box.y0) / height, (focus.x1 - box.x0) / width, (focus.y1 - box.y0) / height] as [number, number, number, number] };
 }
 
+/** Mountains at true shape for a few states; flattened as the view widens, or they turn to spikes. */
+const relief = (box: Box) => Math.min(1, Math.max(0.28, (0.09 / (box.x1 - box.x0)) ** 0.9));
+
 export async function gather(spec: Spec, progress: (label: string, p: number) => void): Promise<Parts> {
   progress("Loading places", 0.04);
   const [states, cities, outlines, logo, fonts] = await Promise.all([loadStates(), loadCities(), loadOutlines(), loadLogo(), broadcastFonts()]);
@@ -77,8 +80,10 @@ export async function gather(spec: Spec, progress: (label: string, p: number) =>
   const texMask = Uint8Array.from({ length: cols * rows }, (_, i) => alpha[i * 4 + 3]);
   const place = (ring: [number, number][]) => ring.map(([lon, lat]) => toBox(box, lon, lat));
   const chosen = (s: State) => sel.kind === "states" && sel.states.includes(s.id);
-  const lines = [...states.filter((s) => !chosen(s)).flatMap((s) => s.rings), ...outlines].map(place);
-  const own = states.filter(chosen).flatMap((s) => s.rings).map(place);
+  const lines = [...states.filter((s) => !chosen(s) || states.filter(chosen).length > 8).flatMap((s) => s.rings), ...outlines].map(place);
+  // Glowing gold suits a few states; on a big region it buries the data, so borders stay quiet there.
+  const picked = states.filter(chosen);
+  const own = picked.length > 8 ? [] : picked.flatMap((s) => s.rings).map(place);
   return {
     loaded: Date.now(), spec, box, focus, plate, elevation, elevCols, elevRows, field, mask, texMask, lines, outlines: own, fonts, logo, states,
     cities: sel.kind === "states" ? cities.filter((c) => sel.states.includes(c[1])) : cities,
@@ -89,7 +94,7 @@ export const defaultTitle = (p: Parts) => `${nameOf(p.spec.selection, p.states)}
 
 export function makeScene(p: Parts, terrain: number, lift: number) {
   const L = frameLayout(p.spec.ratio), s = L.stage;
-  return new WindScene({ palette: windPalette(p.spec.colors), focus: p.focus, stage: [s.x / 1080, s.y / L.H, s.w / 1080, s.h / L.H], mask: p.texMask, outlines: p.outlines, plate: p.plate.canvas, elevation: p.elevation, elevCols: p.elevCols, elevRows: p.elevRows, field: p.field, depth: (p.box.y1 - p.box.y0) / (p.box.x1 - p.box.x0), lines: p.lines, terrain, lift });
+  return new WindScene({ palette: windPalette(p.spec.colors), focus: p.focus, stage: [s.x / 1080, s.y / L.H, s.w / 1080, s.h / L.H], mask: p.texMask, outlines: p.outlines, plate: p.plate.canvas, elevation: p.elevation, elevCols: p.elevCols, elevRows: p.elevRows, field: p.field, depth: (p.box.y1 - p.box.y0) / (p.box.x1 - p.box.x0), lines: p.lines, terrain: terrain * relief(p.box), lift });
 }
 
 export function makeFilm(p: Parts, scene: WindScene, o: { width: number; height: number; seconds: number; title: string }) {

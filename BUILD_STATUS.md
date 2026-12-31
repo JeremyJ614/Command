@@ -45,6 +45,7 @@
 - Wind film: the owner rejected the first frame design; rebuilt in the Weather Center's style.
 - Needle-like peaks in the Rockies: elevation is smoothed before meshing.
 - One Mapbox account answers 429 for satellite imagery: the plate falls back to MapLibre by itself.
+- National wind maps on satellite styles washed out to white, with needle mountains and gold on every border: the basemap is now exposure-levelled, relief flattens as the view widens, borders stay quiet on big regions. Visual polish of films and pages is on hold until the owner raises the model.
 - Background renders took over 10 minutes (3D on a CPU): now drawn in pieces side by side; particle paths are seeded, so pieces join without a seam.
 - Render button answered 'machine didn't answer': the GitHub token had no write permission. Taps now use Modal.
 - Logo cut-out kept a black square; menu button had a grey box. Fixed before first release.
