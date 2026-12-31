@@ -8,7 +8,7 @@ export type Values = Record<string, Value>;
 type Base = { key: string; label: string; hint?: string; /** Only means something in a video. */ motion?: boolean; /** Its name on a still page. */ pageLabel?: string; when?: (v: Values) => boolean };
 export type Choice = { value: string; label: string };
 export type Option = Base & (
-  | { kind: "choice"; choices: Choice[]; value: string }
+  | { kind: "choice"; choices: Choice[]; value: string; /** More choices, fetched when the studio opens. */ load?: () => Promise<Choice[]> }
   | { kind: "many"; choices: Choice[]; value: string[] }
   | { kind: "toggle"; value: boolean }
   | { kind: "range"; min: number; max: number; step: number; value: number }
@@ -43,7 +43,7 @@ export function fit(options: Option[], raw: Values | undefined): Values {
   for (const o of options) {
     const v = raw?.[o.key];
     if (v === undefined) continue;
-    if (o.kind === "choice" && o.choices.some((c) => c.value === v)) out[o.key] = v;
+    if (o.kind === "choice" && (o.choices.some((c) => c.value === v) || (o.load && typeof v === "string" && v.length < 60))) out[o.key] = v;
     if (o.kind === "many" && Array.isArray(v)) out[o.key] = v.filter((x) => o.choices.some((c) => c.value === x));
     if (o.kind === "toggle" && typeof v === "boolean") out[o.key] = v;
     if (o.kind === "range" && typeof v === "number" && Number.isFinite(v)) out[o.key] = Math.min(o.max, Math.max(o.min, v));

@@ -22,3 +22,4 @@ export function boxFor([w, s, e, n]: Bounds, aspect: number, pad = 0.08): Box {
 export const boundsOfBox = (b: Box): Bounds => [lonAt(b.x0), latAt(b.y1), lonAt(b.x1), latAt(b.y0)];
 /** Where a place falls inside the box, 0..1 from its top-left. */
 export const toBox = (b: Box, lon: number, lat: number): [number, number] => [(mx(lon) - b.x0) / (b.x1 - b.x0), (my(lat) - b.y0) / (b.y1 - b.y0)];
+export const fromBox = (b: Box, u: number, v: number): [lon: number, lat: number] => [lonAt(b.x0 + u * (b.x1 - b.x0)), latAt(b.y0 + v * (b.y1 - b.y0))];

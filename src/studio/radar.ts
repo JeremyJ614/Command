@@ -23,6 +23,18 @@ const wms = (box: Box, w: number, h: number, layer: string, extra: string) => {
   return `service=WMS&version=1.1.1&request=GetMap&layers=${layer}&styles=&srs=EPSG:3857&bbox=${x(box.x0)},${y(box.y1)},${x(box.x1)},${y(box.y0)}&width=${w}&height=${h}&format=image/png&transparent=true${extra}`;
 };
 
+/** Iowa State's archive mosaic, 256 exact colors: step n is -32 + n / 2 dBZ. */
+const ARCHIVE = "AAAAhXGPhXKPhnONh3WLh3aLiHeJiXmHiXqHinuFi32Ei36EjH+CjYGAjYKAjoN+j4R8j4V8kId7kYh5kYl5kot3k411lpFTmJRXm5dbnZpgoJ1ko6BopaNtqKZxqql2rax6sK9+srKDt7iMuruQvb6Uv8GZwsSdxMeix8qmys2qzNCv0tS0z9K0ycy0xsm0w8e0wMS0vcG0ub60tru0s7m0sLa0rbO0qrC0pKu0oKi0naW0mqK0l6C0lJ20kZq0lJu1kJi0jJWziJKygIywfImveIaudIOscICrbH2qZ3mpY3aoX3OnW3CmV22kT2eiS2ShR2GgQ16fQVueQ2GiRWimSG+qSnauTX2yT4S2UYu7VpnDWZ/HW6bLXq3PYLTUYrvYZcLcZ8ngatDkb9boaNbXWdazUtaiS9aQQ9Z+PNZtNdZbEdUYEdEXEM0XEMgWEMQWD7wVD7cUDrMUDq8TDqsTDaYSDaISDZ4RDJkRDJUQDJEQC4gPC4QOCoAOCnwNCncNCXMMCW8MCWsLCGYLCGIKCV4JMnMIRn0IW4gHb5IHhJ0GmKgGrbIFwb0F1scE6tIE/+IA/9gA/9MA/84A/8kA/8QA/8AA/7sA/7YA/7EA/6wA/6cA/6IA/5kA/5QA/48A/4oA/4UA/4AA/wAA+AAA8QAA6gAA4wAA1QAAzQAAxgAAvwAAuAAAsQAAqgAAowAAmwAAlAAAjQAAfwAAeAAAcQAA//////X//+r//9///9T//8n//77//7P//53//5L//3X//Gv9+WD69lb380v08EDx7Tbv6ivs5yDp4QvjsgD/rAD8pAD3mwD0kwDviADqgwDoeQDicgDdaQDbBezwBevwBerwBd3gBdzgBdvgBc3QBczQBL3ABLzABLvABK6wBK2wBJ6gBJ2gBJygA46QA42QA4yQA36AA32AA29wA25wA21wAl9gAl5gAk9QAk5QAk1QAj9AAj5AAj1AATAwAS8wASAgAR8gAR4gOme1Oma1OmW1OmS1OmO1OmK1";
+let past: Map<number, number> | null = null;
+function archived(rgb: number) {
+  if (!past) {
+    const b = atob(ARCHIVE);
+    past = new Map();
+    for (let i = 1; i < 256; i++) past.set((b.charCodeAt(i * 3) << 16) | (b.charCodeAt(i * 3 + 1) << 8) | b.charCodeAt(i * 3 + 2), i / 2 - 32);
+  }
+  return past.get(rgb) ?? -30;
+}
+
 export type Echo = { dbz: Float32Array; w: number; h: number };
 const seen = new Map<number, number>();
 /** Echo strength of one legend color; no echo is -30. */
@@ -40,14 +52,34 @@ function strength(rgb: number) {
   }
   return v;
 }
+const sizeOf = (box: Box, depth: number, most: number) => { const w = Math.round(Math.min(most, Math.max(160, (box.x1 - box.x0) * 36000))); return [w, Math.round(w * depth)]; };
 /** Real dBZ over the box at the mosaic's own detail (about 1 km), or null when NOAA doesn't answer. */
-export async function radarEcho(box: Box, depth: number, extra = `&t=${Math.floor(Date.now() / 120_000)}`): Promise<Echo | null> {
-  const w = Math.round(Math.min(2048, Math.max(160, (box.x1 - box.x0) * 36000))), h = Math.round(w * depth);
+export const radarEcho = (box: Box, depth: number) => {
+  const [w, h] = sizeOf(box, depth, 2048);
+  return read(`https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows?${wms(box, w, h, "conus_bref_qcd", `&t=${Math.floor(Date.now() / 120_000)}`)}`, w, h, strength);
+};
+/** The same for any five minutes since 2011, from Iowa State's archive; null when that picture is missing. */
+export const radarPast = (box: Box, depth: number, ms: number, most = 1536) => {
+  const [w, h] = sizeOf(box, depth, most);
+  return read(`https://mesonet.agron.iastate.edu/cgi-bin/wms/nexrad/n0q-t.cgi?${wms(box, w, h, "nexrad-n0q-wmst", `&time=${new Date(Math.round(ms / 300_000) * 300_000).toISOString().slice(0, 19)}Z`)}`, w, h, archived, true);
+};
+async function read(url: string, w: number, h: number, value: (rgb: number) => number, specks = false): Promise<Echo | null> {
   try {
-    const img = await picture(`https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows?${wms(box, w, h, "conus_bref_qcd", extra)}`);
+    const img = await picture(url);
     const g = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true })!;
     g.drawImage(img, 0, 0);
     const px = g.getImageData(0, 0, w, h).data, raw = Float32Array.from({ length: w * h }, (_, i) => (px[i * 4 + 3] < 128 ? -30 : strength((px[i * 4] << 16) | (px[i * 4 + 1] << 8) | px[i * 4 + 2])));
+    // The archive keeps ground clutter: an echo with hardly any neighbors isn't weather.
+    if (specks) {
+      const was = raw.slice();
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (was[i] < 0) continue;
+        let n = 0;
+        for (let j = Math.max(0, y - 2); j <= Math.min(h - 1, y + 2); j++) for (let k = Math.max(0, x - 2); k <= Math.min(w - 1, x + 2); k++) if (was[j * w + k] >= 0) n++;
+        if (n < 14) raw[i] = -30;
+      }
+    }
     // One soft pass, so square pixels turn into cloud-like edges without losing the cores.
     const dbz = new Float32Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -66,17 +98,17 @@ export async function radarEcho(box: Box, depth: number, extra = `&t=${Math.floo
 }
 
 /** Colors and see-through for every tenth of a dBZ. */
-function ramp(colors?: Colors) {
+function ramp(colors?: Colors, floor = 9) {
   const steps = stepsOf("radar", colors).map((s) => s.color), out = new Uint8ClampedArray(800 * 4);
   for (let i = 0; i < 800; i++) {
     const v = i / 10, k = RADAR_AT.findIndex((x) => x > v), c = k === 0 ? steps[0] : k < 0 ? steps[steps.length - 1] : mix(steps[k - 1], steps[k], (v - RADAR_AT[k - 1]) / (RADAR_AT[k] - RADAR_AT[k - 1])), n = parseInt(c.slice(1), 16);
-    out.set([n >> 16, (n >> 8) & 255, n & 255, 255 * Math.min(1, Math.max(0, (v - 9) / 16)) * 0.94], i * 4);
+    out.set([n >> 16, (n >> 8) & 255, n & 255, 255 * Math.min(1, Math.max(0, (v - floor) / (floor < 5 ? 9 : 16))) * 0.94], i * 4);
   }
   return out;
 }
 /** Paints the echoes at any size, in-between values worked out smoothly; `keep` fades parts of the map (0..1). */
-export function paintEcho(e: Echo, width: number, height: number, colors?: Colors, keep?: (u: number, v: number) => number): HTMLCanvasElement {
-  const cv = document.createElement("canvas"), look = ramp(colors);
+export function paintEcho(e: Echo, width: number, height: number, colors?: Colors, keep?: (u: number, v: number) => number, floor = 9): HTMLCanvasElement {
+  const cv = document.createElement("canvas"), look = ramp(colors, floor);
   cv.width = width;
   cv.height = height;
   const g = cv.getContext("2d")!, img = g.createImageData(width, height), out = img.data;
@@ -85,7 +117,7 @@ export function paintEcho(e: Echo, width: number, height: number, colors?: Color
     for (let x = 0; x < width; x++) {
       const fx = Math.min(e.w - 1.001, Math.max(0, ((x + 0.5) / width) * e.w - 0.5)), x0 = fx | 0, tx = fx - x0, i = y0 * e.w + x0;
       const v = (e.dbz[i] * (1 - tx) + e.dbz[i + 1] * tx) * (1 - ty) + (e.dbz[i + e.w] * (1 - tx) + e.dbz[i + e.w + 1] * tx) * ty;
-      if (v <= 9) continue;
+      if (v <= floor) continue;
       const k = Math.min(799, (v * 10) | 0) * 4, o = (y * width + x) * 4;
       out[o] = look[k]; out[o + 1] = look[k + 1]; out[o + 2] = look[k + 2];
       out[o + 3] = look[k + 3] * (keep ? keep(x / width, y / height) : 1);

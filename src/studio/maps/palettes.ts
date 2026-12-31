@@ -28,6 +28,8 @@ export const PALETTES = {
   snowcore: p("Snow leaderboard", ["Snow", "#f1f7ff"], ["Shade in the snow", "#9db9e6"], ["Above normal", "#7ce0ff"], ["Below normal", "#ffab6b"]),
   hurricane: p("Hurricane strength", ["Depression", "#7fb2e8"], ["Tropical storm", "#35d0f0"], ["Category 1", "#ffe066"], ["Category 2", "#ffb03b"], ["Category 3", "#ff7a2f"], ["Category 4", "#ff3b4e"], ["Category 5", "#ff52d9"]),
   jet: p("Wind around the world", ["Light", "#2b5fd9"], ["Breezy", "#2fb4ff"], ["Strong", "#3df0c2"], ["Fast", "#ffd84a"], ["Fastest", "#ff4fa0"]),
+  lakesnow: p("Lake effect snow", ["A dusting", "#6f8fc9"], ["1 inch", "#4db8ff"], ["3 inches", "#7ce9ff"], ["6 inches", "#f2f7ff"], ["12 inches", "#d59bff"], ["24 inches", "#ff6fd8"]),
+  ef: p("Tornado rating", ["Not rated", "#a9c1ff"], ["EF0", "#5fd3ff"], ["EF1", "#4be38a"], ["EF2", "#ffe14a"], ["EF3", "#ff9a2e"], ["EF4", "#ff4646"], ["EF5", "#ff5cf0"]),
   earthday: p("Earth in 24 Hours", ["Lightning", "#8fd0ff"]),
   fall: p("Fall color", ["Just turned", "#b6d94c"], ["A few weeks in", "#f0a030"], ["Six weeks or more", "#c4301c"]),
 };

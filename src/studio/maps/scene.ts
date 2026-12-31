@@ -17,6 +17,8 @@ export type DrapeInput = MapInput & {
   mask: Uint8Array<ArrayBuffer>;
   maskCols: number;
   maskRows: number;
+  /** 1 when the layer is a body of its own, like cloud, and hides the ground's light and shape. */
+  solid?: number;
 };
 export type DrapeView = Pose & { frame: number; /** 0 hidden, 1 fully swept in. */ sweep: number; time: number; /** Level whose edge breathes. */ top: number };
 
@@ -52,7 +54,7 @@ void main(){
 const LAND_FS = `${COMMON}
 uniform sampler2D uPlate, uCA, uCB, uMask;
 uniform vec3 uEye;
-uniform float uExposure, uTime;
+uniform float uExposure, uTime, uSolid;
 in vec2 vUv; in vec3 vN; in vec3 vW;
 out vec4 o;
 void main(){
@@ -63,11 +65,12 @@ void main(){
   float soft = lum > 0.22 ? 0.22 + (lum - 0.22) * 0.28 : lum;
   base *= soft / max(lum, 0.001);
   lum = soft;
+  lum = mix(lum, 0.3, uSolid * ov.a);
   vec3 c = mix(base, tint * (0.66 + 1.05 * lum) + base * 0.16, ov.a);
   vec2 tx = 1.0 / vec2(textureSize(uElev, 0));
   float dx = texture(uElev, vUv + vec2(tx.x,0)).r - texture(uElev, vUv - vec2(tx.x,0)).r;
   float dy = texture(uElev, vUv + vec2(0,tx.y)).r - texture(uElev, vUv - vec2(0,tx.y)).r;
-  c *= clamp(1.0 + (dx + dy) * 8.0 * uTerrain, 0.74, 1.28);
+  c *= mix(clamp(1.0 + (dx + dy) * 8.0 * uTerrain, 0.74, 1.28), 1.0, uSolid * ov.a);
   vec3 n = normalize(vN), l = normalize(vec3(-0.55, 0.72, -0.42)), v = normalize(uEye - vW);
   // Walls fall into shadow, tops catch the light.
   c *= 0.52 + 0.66 * max(dot(n, l), 0.0);
@@ -199,7 +202,7 @@ export class DrapeScene extends Scene3D<DrapeInput> {
     const gl = this.gl, at = (n: string) => gl.getUniformLocation(p, n), v = this.view;
     gl.useProgram(p);
     gl.uniformMatrix4fv(at("uVP"), false, this.vp);
-    for (const [n, x] of Object.entries({ uMix: mix, uRise: v.rise, uTerrain: this.input.terrain, uLift: this.input.lift, uDepth: this.input.depth, uSweep: v.sweep, uTime: v.time, uTop: v.top, uExposure: this.exposure })) gl.uniform1f(at(n), x);
+    for (const [n, x] of Object.entries({ uMix: mix, uRise: v.rise, uTerrain: this.input.terrain, uLift: this.input.lift, uDepth: this.input.depth, uSweep: v.sweep, uTime: v.time, uTop: v.top, uExposure: this.exposure, uSolid: this.input.solid ?? 0 })) gl.uniform1f(at(n), x);
     Object.entries({ uElev: this.tex.elev, uHA: this.tex.ha, uHB: this.tex.hb, uCA: this.tex.ca, uCB: this.tex.cb, uPlate: this.tex.plate, uMask: this.tex.mask }).forEach(([n, t], unit) => {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, t);

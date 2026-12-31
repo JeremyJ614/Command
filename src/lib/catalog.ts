@@ -40,6 +40,9 @@ export const ITEMS: Item[] = [
   { id: "hurricane-names", hub: "videos", title: "Hurricane Name Tracker", blurb: "Moving poster: the season's names light up in front of a turning hurricane, each drawing its storm's real path.", href: "/social-videos/hurricane-names", section: "Posters", tint: "255, 82, 217" },
   { id: "earth-day", hub: "videos", title: "Earth in 24 Hours", blurb: "The whole planet through one real day: live cloud, sunrise and sunset, city lights and every storm's lightning.", href: "/social-videos/earth-day", section: "Earth from space", tint: "95, 168, 255" },
   { id: "jet-globe", hub: "videos", title: "Jet Stream Globe", blurb: "The planet's rivers of wind lifted off a turning globe, streaming in their real directions and speeds.", href: "/social-videos/jet-globe", section: "Earth from space", tint: "61, 240, 194" },
+  { id: "lake-effect", hub: "videos", title: "Lake Effect from Space", blurb: "Cloud streets rise off the Great Lakes in 3D, the radar bands come ashore, then the snow they left.", href: "/social-videos/lake-effect", section: "Earth from space", tint: "124, 224, 255" },
+  { id: "chase-replay", hub: "videos", title: "Storm Chase Replay", blurb: "One of your own chases as a film: the whole drive, then each tornado close up on the radar's real scans.", href: "/social-videos/chase-replay", section: "Storm chasing", tint: "245, 200, 107" },
+  { id: "chase-3d", hub: "videos", title: "Storm Chase Replay 3D", blurb: "The same chase with the storms standing over the map as tall as the radar measured them.", href: "/social-videos/chase-3d", section: "Storm chasing", tint: "255, 106, 106" },
   { id: "wind-3d", hub: "videos", title: "3D Wind Gusts", blurb: "Forecast gusts over 3D terrain with streaming wind, pressure centres and city values.", href: "/social-videos/wind-3d", section: "Forecast", tint: "92, 132, 236" },
 ];
 export const itemsIn = (hub: HubId) => ITEMS.filter((x) => x.hub === hub);

@@ -1,17 +1,10 @@
 /** The phone's side of background renders. Called only on a tap or when the gallery opens: no polling. */
-import { createHash, timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { cleanName, cleanSizes, cleanSpec, isId, type CloudSize, type CloudSpec, type Recipe, type Render } from "@/lib/cloud";
 import { insert, remove, removeFiles, reply, select, thumbPath, update, uploadUrl, videoPath, viewUrls, rpc } from "@/lib/server/db";
 import { MODAL_PER_SECOND, MODAL_STOP, type Usage } from "@/lib/limits";
+import { unlocked } from "@/lib/server/lock";
 import { startRenders } from "@/lib/server/modal";
-
-function unlocked(req: Request) {
-  const key = process.env.DEVICE_KEY;
-  const got = /(?:^|;\s*)wx_key=([^;]+)/.exec(req.headers.get("cookie") ?? "")?.[1] ?? "";
-  const hash = (s: string) => createHash("sha256").update(s).digest();
-  return !!key && timingSafeEqual(hash(got), hash(key));
-}
 
 export async function GET(req: Request) {
   if (!unlocked(req)) return reply({ error: "Locked." }, 401);
