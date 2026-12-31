@@ -31,3 +31,6 @@ alter table public.push_subs enable row level security;
 revoke all on public.recipes, public.renders, public.push_subs from anon, authenticated;
 create index if not exists renders_created on public.renders (created_at desc);
 insert into storage.buckets (id, name, public, file_size_limit) values ('renders', 'renders', false, 52428800) on conflict (id) do nothing;
+
+-- New projects give the service role no table rights by default.
+grant select, insert, update, delete on public.recipes, public.renders, public.push_subs to service_role;

@@ -73,7 +73,9 @@ export async function POST(req: Request) {
     case "retry": {
       const [r] = id ? await update<{ id: string }>("renders", `id=eq.${id}&status=eq.failed&spec=not.is.null`, { status: "queued", note: null, created_at: new Date().toISOString() }) : [];
       if (!r) return reply({ error: "That one can't be retried." }, 404);
-      return (await dispatchRender([r.id])) ? reply({ ok: true }) : reply({ error: "The render machine didn't answer." }, 502);
+      if (await dispatchRender([r.id])) return reply({ ok: true });
+      await update("renders", `id=eq.${r.id}`, { status: "failed", note: "The render machine didn't answer." });
+      return reply({ error: "The render machine didn't answer." }, 502);
     }
     case "upload": {
       // A video made on the phone, kept in the gallery.
