@@ -23,6 +23,8 @@ export const insert = <T>(table: string, rows: object | object[], upsert = false
 export const update = <T>(table: string, query: string, patch: object) => call(`/rest/v1/${table}?${query}`, "PATCH", patch, "return=representation") as Promise<T[]>;
 export const remove = (table: string, query: string) => call(`/rest/v1/${table}?${query}`, "DELETE");
 
+export const rpc = <T>(fn: string) => call(`/rest/v1/rpc/${fn}`, "POST", {}) as Promise<T>;
+
 const STORE = "/storage/v1";
 export const videoPath = (id: string) => `${id}.mp4`;
 export const thumbPath = (id: string) => `${id}.jpg`;

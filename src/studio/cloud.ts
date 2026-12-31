@@ -1,8 +1,8 @@
 /** Calls to the background-render API, from the phone. */
 import type { CloudSize, CloudState } from "@/lib/cloud";
 
-export async function cloud<T = { ok: boolean }>(body?: object): Promise<T> {
-  const r = await fetch("/api/cloud", body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
+export async function cloud<T = { ok: boolean }>(body?: object, query = ""): Promise<T> {
+  const r = await fetch(`/api/cloud${query}`, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
   const data = (await r.json().catch(() => ({}))) as T & { error?: string };
   if (!r.ok) throw new Error(r.status === 401 ? "Unlock the app again, then retry." : (data.error ?? "That didn't go through."));
   return data;

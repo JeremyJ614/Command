@@ -2,7 +2,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { cleanName, cleanSizes, cleanSpec, isId, type CloudSize, type CloudSpec, type Recipe, type Render } from "@/lib/cloud";
-import { insert, remove, removeFiles, reply, select, thumbPath, update, uploadUrl, videoPath, viewUrls } from "@/lib/server/db";
+import { insert, remove, removeFiles, reply, select, thumbPath, update, uploadUrl, videoPath, viewUrls, rpc } from "@/lib/server/db";
+import { MODAL_PER_SECOND, MODAL_STOP, type Usage } from "@/lib/limits";
 import { startRenders } from "@/lib/server/modal";
 
 function unlocked(req: Request) {
@@ -14,6 +15,7 @@ function unlocked(req: Request) {
 
 export async function GET(req: Request) {
   if (!unlocked(req)) return reply({ error: "Locked." }, 401);
+  if (new URL(req.url).searchParams.has("usage")) return reply(await rpc<Usage>("usage"));
   // A run that never reported back is shown as failed, so it can be retried.
   const stale = new Date(Date.now() - 2 * 3600_000).toISOString();
   await update("renders", `status=in.(queued,running,uploading)&created_at=lt.${stale}`, { status: "failed", note: "It didn't finish." });
@@ -42,7 +44,11 @@ const start = (ids: string[]) =>
     }),
   );
 
+const spent = async () => (await rpc<Usage>("usage")).seconds * MODAL_PER_SECOND >= MODAL_STOP;
+const noCredit = () => reply({ error: "This month's free render credit is nearly used up. Use Make video on your phone until the 1st." }, 429);
+
 async function queue(name: string, spec: CloudSpec, sizes: CloudSize[], recipe: string | null) {
+  if (await spent()) return noCredit();
   const rows = await insert<{ id: string }>("renders", sizes.map((size) => ({ name, spec, size, recipe_id: recipe })));
   const ids = rows.map((r) => r.id);
   start(ids);
@@ -84,6 +90,7 @@ export async function POST(req: Request) {
       if (id) await update("renders", `id=eq.${id}&status=in.(queued,running)`, { status: "cancelled" });
       return reply({ ok: true });
     case "retry": {
+      if (await spent()) return noCredit();
       const [r] = id ? await update<{ id: string }>("renders", `id=eq.${id}&status=eq.failed&spec=not.is.null`, { status: "queued", note: null, created_at: new Date().toISOString() }) : [];
       if (!r) return reply({ error: "That one can't be retried." }, 404);
       start([r.id]);

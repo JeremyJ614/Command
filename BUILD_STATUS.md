@@ -37,7 +37,7 @@
 - `/api/cloud` and `/api/runner`: a few short calls per video, no polling, no cron on Vercel. The daily Morning Pack cron is GitHub's (09:07 UTC).
 - Stored videos: at most 700 MB or 14 days (Supabase free storage is 1 GB). New dependency: web-push (server only).
 - Cloud renders use up to 2 Mapbox loads each, outside the phone's own counter.
-- Modal: roughly $0.20 per video from the $30 monthly free credit (about 150 videos; check the Modal usage page). New server dependency: modal (7 MB).
+- Modal: about $0.33 per 20-second video from the $30 monthly credit (about 90). `render_log` counts it and cloud renders stop at $27. New server dependency: modal (7 MB).
 - Dependencies for the map and export engine: mapbox-gl, maplibre-gl, mediabunny (browser only).
 - Editor dependencies, browser only: @imgly/background-removal, onnxruntime-web, @mediapipe/tasks-vision. The upscaler model (5 MB) is the only model Vercel serves.
 

@@ -89,7 +89,7 @@ export function Gallery() {
               <div className={g.pic}>
                 <p className={g.wait}>
                   {r.status !== "failed" && <i aria-hidden />}
-                  {r.status === "failed" ? (r.note ?? "It didn't finish.") : r.status === "queued" ? "Starting a machine" : `Rendering, ${minutes(r.created_at)} min so far. Usually 5 to 20.`}
+                  {r.status === "failed" ? (r.note ?? "It didn't finish.") : r.status === "queued" ? "Starting a machine" : `Rendering, ${minutes(r.created_at)} min so far. Usually 3 to 5.`}
                 </p>
               </div>
             )}

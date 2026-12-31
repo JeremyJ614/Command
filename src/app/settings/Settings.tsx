@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { locate } from "@/components/studio/AreaPicker";
 import { StylePicker } from "@/components/studio/StylePicker";
@@ -69,6 +70,13 @@ export function Settings() {
         {BANDS.some((_, i) => colors[bandKey(i)]) && (
           <button type="button" className="btn" style={{ marginTop: 12 }} onClick={() => savePrefs({ colors: {} })}>Back to the original colors</button>
         )}
+      </section>
+      <section className="glow">
+        <p className={s.label}>More</p>
+        <div style={{ display: "grid", gap: 10 }}>
+          <Link className="btn" href="/limits">Free-limit meter</Link>
+          <Link className="btn" href="/big-screen">Big screen mode</Link>
+        </div>
       </section>
     </main>
   );

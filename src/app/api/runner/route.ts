@@ -87,12 +87,16 @@ export async function POST(req: Request) {
     if (!r) return reply({ job: null });
     return reply({ job: { spec: r.spec, size: r.size, video: await uploadUrl(videoPath(id)), thumb: await uploadUrl(thumbPath(id)) }, mapbox: process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "" });
   }
+  // Only Modal machines cost credit (GitHub runs are free), so only they are counted.
+  const count = async (rows: Row[]) => {
+    if (ticket && rows[0]) await insert("render_log", { seconds: Math.round((Date.now() - Date.parse(rows[0].created_at)) / 1000) });
+  };
   if (b.action === "done" && id) {
-    await update("renders", `id=eq.${id}&status=eq.running`, { status: "done", bytes: Number(b.bytes) || null, note, done_at: new Date().toISOString() });
+    await count(await update<Row>("renders", `id=eq.${id}&status=eq.running`, { status: "done", bytes: Number(b.bytes) || null, note, done_at: new Date().toISOString() }));
     return reply({ ok: true });
   }
   if (b.action === "fail" && id) {
-    await update("renders", `id=eq.${id}&status=in.(queued,running)`, { status: "failed", note });
+    await count(await update<Row>("renders", `id=eq.${id}&status=in.(queued,running)`, { status: "failed", note }));
     return reply({ ok: true });
   }
   if (b.action === "notify") {
