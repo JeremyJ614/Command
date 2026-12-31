@@ -7,12 +7,13 @@ export const my = (lat: number) => (1 - Math.log(Math.tan(Math.PI / 4 + (lat * M
 export const lonAt = (x: number) => x * 360 - 180;
 export const latAt = (y: number) => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
 
-/** The Mercator box around the bounds, padded, then widened or heightened to `aspect` (w/h). */
+/** The Mercator box around the bounds, padded, then widened or heightened to `aspect` (w/h, 0 leaves it). */
 export function boxFor([w, s, e, n]: Bounds, aspect: number, pad = 0.08): Box {
   let width = mx(e) - mx(w), height = my(s) - my(n);
   const cx = mx(w) + width / 2, cy = my(n) + height / 2;
   width *= 1 + pad * 2;
   height *= 1 + pad * 2;
+  if (!aspect) return { x0: cx - width / 2, y0: cy - height / 2, x1: cx + width / 2, y1: cy + height / 2 };
   if (width / height < aspect) width = height * aspect;
   else height = width / aspect;
   return { x0: cx - width / 2, y0: cy - height / 2, x1: cx + width / 2, y1: cy + height / 2 };

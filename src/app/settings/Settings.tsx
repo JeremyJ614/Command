@@ -7,7 +7,7 @@ import { StylePicker } from "@/components/studio/StylePicker";
 import s from "@/components/studio/ui.module.css";
 import { MAPBOX_MONTHLY_CAP, mapboxUsed } from "@/map/provider";
 import { savePrefs, usePrefs } from "@/studio/store";
-import { BANDS, bandKey } from "@/studio/wind/ramp";
+import { COLOR_SETS } from "@/studio/colors";
 
 const never = () => () => {};
 
@@ -57,19 +57,24 @@ export function Settings() {
         <p className="hint" style={{ marginTop: 12 }}>Mapbox this month: {used.toLocaleString()} of {MAPBOX_MONTHLY_CAP.toLocaleString()} map loads. After that the app switches to MapLibre by itself.</p>
       </section>
       <section className="glow" style={{ ["--g" as string]: "96, 214, 160" }}>
-        <p className={s.label}>Wind colors</p>
-        <p className="hint" style={{ marginBottom: 12 }}>Tap a color to change it. Videos, legends and background renders follow.</p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10 }}>
-          {BANDS.map((b, i) => (
-            <label key={b.from} style={{ display: "grid", gap: 4, justifyItems: "center", fontSize: 13 }}>
-              <input type="color" value={colors[bandKey(i)] ?? b.color} style={{ width: "100%", height: 46, padding: 0, border: 0, borderRadius: 12, background: "none" }} onChange={(e) => savePrefs({ colors: { ...colors, [bandKey(i)]: e.target.value } })} />
-              {b.from}+ mph
-            </label>
-          ))}
-        </div>
-        {BANDS.some((_, i) => colors[bandKey(i)]) && (
-          <button type="button" className="btn" style={{ marginTop: 12 }} onClick={() => savePrefs({ colors: {} })}>Back to the original colors</button>
-        )}
+        <p className={s.label}>Map and data colors</p>
+        <p className="hint" style={{ marginBottom: 12 }}>Tap a color to change it. Graphics, legends and background renders follow.</p>
+        {COLOR_SETS.map((set) => (
+          <details key={set.name} style={{ padding: "8px 0" }}>
+            <summary style={{ cursor: "pointer", minHeight: 36 }}>{set.name}</summary>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10, paddingTop: 8 }}>
+              {set.colors.map((x) => (
+                <label key={x.key} style={{ display: "grid", gap: 4, justifyItems: "center", alignContent: "start", textAlign: "center", fontSize: 13 }}>
+                  <input type="color" value={colors[x.key] ?? x.color} style={{ width: "100%", height: 46, padding: 0, border: 0, borderRadius: 12, background: "none" }} onChange={(e) => savePrefs({ colors: { ...colors, [x.key]: e.target.value } })} />
+                  {x.label}
+                </label>
+              ))}
+            </div>
+            {set.colors.some((x) => colors[x.key]) && (
+              <button type="button" className="btn" style={{ marginTop: 12 }} onClick={() => savePrefs({ colors: Object.fromEntries(Object.entries(colors).filter(([k]) => !set.colors.some((x) => x.key === k))) })}>Back to the original colors</button>
+            )}
+          </details>
+        ))}
       </section>
       <section className="glow">
         <p className={s.label}>More</p>

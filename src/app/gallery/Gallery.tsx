@@ -68,7 +68,7 @@ export function Gallery() {
       {data && data.renders.length === 0 && (
         <section className="glow">
           <p>Nothing here yet.</p>
-          <p className="hint" style={{ marginTop: 6 }}>Open <Link href="/social-videos/wind">3D Wind Gusts</Link> and tap Render, or Keep in gallery.</p>
+          <p className="hint" style={{ marginTop: 6 }}>Open <Link href="/social-videos/wind-3d">3D Wind Gusts</Link> and tap Render, or Keep in gallery.</p>
         </section>
       )}
 

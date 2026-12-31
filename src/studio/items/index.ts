@@ -1,0 +1,12 @@
+/** Each item's code loads only when it's opened. Keep the ids the same as in src/lib/catalog.ts. */
+import type { Studio } from "./types";
+
+const LOAD: Record<string, () => Promise<Studio>> = {
+  "wind-3d": () => import("./wind").then((m) => m.wind),
+  "spc-outlook": () => import("./spc").then((m) => m.outlook),
+  "severe-probability": () => import("./spc").then((m) => m.probability),
+};
+export const loadItem = (id: string): Promise<Studio> => {
+  const load = LOAD[id];
+  return load ? load() : Promise.reject(new Error("That item isn't in the app any more."));
+};

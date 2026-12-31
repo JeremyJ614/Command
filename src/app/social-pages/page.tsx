@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Soon } from "@/components/Soon";
+import { Hub } from "@/components/Hub";
 
 export const metadata: Metadata = { title: "Social Pages" };
 
 export default function Page() {
-  return <Soon title="Social Pages" text="Live boards, outlooks and posters." phase="The first pages arrive in Phase 6." />;
+  return <Hub hub="pages" title="Social Pages" intro="Live outlooks, boards and posters, as a picture or in motion." soon="More pages arrive in the coming phases." />;
 }

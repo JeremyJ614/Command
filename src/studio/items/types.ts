@@ -1,0 +1,51 @@
+/** What a video or page must say about itself so one studio screen and one render machine can run them all. */
+import type { StyleId } from "@/map/styles/types";
+import type { Colors } from "@/lib/colors/pick";
+import type { Selection } from "../places";
+
+export type Value = string | number | boolean | string[];
+export type Values = Record<string, Value>;
+type Base = { key: string; label: string; hint?: string; when?: (v: Values) => boolean };
+export type Choice = { value: string; label: string };
+export type Option = Base & (
+  | { kind: "choice"; choices: Choice[]; value: string }
+  | { kind: "many"; choices: Choice[]; value: string[] }
+  | { kind: "toggle"; value: boolean }
+  | { kind: "range"; min: number; max: number; step: number; value: number }
+  | { kind: "text"; max: number; value: string }
+);
+
+export type Ask = { selection: Selection; style: StyleId; ratio: number; detail: boolean; colors?: Colors; values: Values };
+export type Progress = (label: string, p: number) => void;
+export type Film = { seconds: number; /** Plays up to `t` without drawing. */ seek(t: number): void; draw(g: CanvasRenderingContext2D, t: number): void; dispose(): void };
+export type Shot = { width: number; height: number; seconds: number; title: string; sub: string };
+export type Ready = {
+  title: string;
+  sub: string;
+  /** Things to know before posting. */
+  notes: string[];
+  film(o: Shot): Film;
+};
+export type Studio = {
+  options: Option[];
+  seconds: { choices: number[]; value: number };
+  /** The area it opens with: the owner's own, a fixed start, or none (nothing to choose). */
+  area: "mine" | "none" | Selection;
+  gather(ask: Ask, progress: Progress): Promise<Ready>;
+};
+
+export const defaults = (options: Option[]): Values => Object.fromEntries(options.map((o) => [o.key, o.value]));
+/** Saved or posted values, kept only where they still fit the item's options. */
+export function fit(options: Option[], raw: Values | undefined): Values {
+  const out = defaults(options);
+  for (const o of options) {
+    const v = raw?.[o.key];
+    if (v === undefined) continue;
+    if (o.kind === "choice" && o.choices.some((c) => c.value === v)) out[o.key] = v;
+    if (o.kind === "many" && Array.isArray(v)) out[o.key] = v.filter((x) => o.choices.some((c) => c.value === x));
+    if (o.kind === "toggle" && typeof v === "boolean") out[o.key] = v;
+    if (o.kind === "range" && typeof v === "number" && Number.isFinite(v)) out[o.key] = Math.min(o.max, Math.max(o.min, v));
+    if (o.kind === "text" && typeof v === "string") out[o.key] = v.slice(0, o.max);
+  }
+  return out;
+}

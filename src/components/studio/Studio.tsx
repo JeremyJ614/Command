@@ -1,19 +1,29 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AreaPicker, setArea } from "@/components/studio/AreaPicker";
-import { StylePicker } from "@/components/studio/StylePicker";
-import s from "@/components/studio/ui.module.css";
+import { AreaPicker, setArea } from "./AreaPicker";
+import { StylePicker } from "./StylePicker";
+import s from "./ui.module.css";
 import { QUALITIES, SIZES, bestSize, encode, type QualityId, type SizeId } from "@/studio/export";
 import { savePrefs, usePrefs } from "@/studio/store";
 import { cloud, keepInGallery } from "@/studio/cloud";
 import { stillFrame } from "@/studio/cover";
-import { defaultTitle, gather, makeFilm, makeScene, type Parts } from "@/studio/wind/build";
+import { loadItem } from "@/studio/items";
+import { defaults, fit, type Ask, type Film, type Ready, type Studio as Item, type Values } from "@/studio/items/types";
+import type { Selection } from "@/studio/places";
+import { Options } from "./Options";
 
-const HOURS = [{ h: 24, label: "24 hours" }, { h: 48, label: "48 hours" }, { h: 120, label: "5 days" }];
-const SECONDS = [15, 20, 30];
 const PREVIEW_WIDTH = 720;
 type Made = { url: string; file: File; note: string };
+type Loaded = { ask: Ask; ready: Ready };
+type Memory = { values?: Values; selection?: Selection; seconds?: number; size?: SizeId; quality?: QualityId };
+const memory = (id: string): Memory => {
+  try {
+    return JSON.parse(localStorage.getItem(`wx:item:${id}`) ?? "{}");
+  } catch {
+    return {};
+  }
+};
 
 const save = (file: File, url: string) => {
   const a = document.createElement("a");
@@ -22,32 +32,55 @@ const save = (file: File, url: string) => {
   a.click();
 };
 
-export function Studio() {
-  const { selection, style, colors } = usePrefs();
+type Props = { id: string; hub: "videos" | "pages"; title: string; blurb: string };
+
+/** Opens an item: its code, then the way it was last set up on this phone. */
+export function Studio(props: Props) {
+  const [item, setItem] = useState<{ item: Item; memory: Memory } | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => { loadItem(props.id).then((x) => setItem({ item: x, memory: memory(props.id) }), (e: Error) => setError(e.message)); }, [props.id]);
+  if (item) return <Room {...props} {...item} />;
+  return (
+    <main className="wrap">
+      <header className="title"><h1>{props.title}</h1><p>{props.blurb}</p></header>
+      {error ? <p role="alert">{error}</p> : <div className={s.stage}><div className={s.frame} style={{ width: "min(100%, 36.8svh)", aspectRatio: "4 / 5" }}><div className={s.busy} role="status"><span className={s.spinner} aria-hidden /><b>Opening</b></div></div></div>}
+    </main>
+  );
+}
+
+function Room({ id, hub, title: heading, blurb, item, memory: was }: Props & { item: Item; memory: Memory }) {
+  const { selection: mine, style, colors } = usePrefs();
   const tints = JSON.stringify(colors);
-  const [hours, setHours] = useState(48);
-  const [size, setSize] = useState<SizeId>("feed");
-  const [quality, setQuality] = useState<QualityId>("sharp");
-  const [seconds, setSeconds] = useState(20);
-  const [terrain, setTerrain] = useState(1);
-  const [lift, setLift] = useState(1);
+  const [values, setValues] = useState<Values>(() => fit(item.options, was.values));
+  const [own, setOwn] = useState<Selection | null>(was.selection ?? null);
+  const selection = item.area === "mine" ? mine : (own ?? (item.area === "none" ? mine : item.area));
+  const [size, setSize] = useState<SizeId>(was.size ?? "feed");
+  const [quality, setQuality] = useState<QualityId>(was.quality ?? "sharp");
+  const [seconds, setSeconds] = useState(item.seconds.choices.includes(was.seconds ?? 0) ? was.seconds! : item.seconds.value);
   const [title, setTitle] = useState("");
-  const [parts, setParts] = useState<Parts | null>(null);
+  const [sub, setSub] = useState("");
+  const [parts, setParts] = useState<Loaded | null>(null);
   const [status, setStatus] = useState<{ label: string; p: number } | null>({ label: "Starting", p: 0 });
   const [error, setError] = useState("");
   const [playing, setPlaying] = useState(true);
   const [made, setMade] = useState<Made | null>(null);
   const [exporting, setExporting] = useState<number | null>(null);
   const [retry, setRetry] = useState(0);
+  const chosen = JSON.stringify(values);
   const canvas = useRef<HTMLCanvasElement>(null);
   const clock = useRef(0);
   const scrub = useRef<HTMLInputElement>(null);
   const stop = useRef<AbortController | null>(null);
-  const ahead = useRef<{ from: Parts; full: Promise<Parts> } | null>(null);
+  const ahead = useRef<{ from: Loaded; full: Promise<Loaded> } | null>(null);
   const cover = useRef<Blob | null>(null);
   const [note, setNote] = useState("");
   const ratio = SIZES.find((x) => x.id === size)!.ratio;
   const area = JSON.stringify(selection);
+  const load = useCallback((ask: Ask, tell: (label: string, p: number) => void): Promise<Loaded> => item.gather(ask, tell).then((ready) => ({ ask, ready })), [item]);
+
+  useEffect(() => {
+    localStorage.setItem(`wx:item:${id}`, JSON.stringify({ values, seconds, size, quality, ...(own ? { selection: own } : {}) }));
+  }, [id, values, seconds, size, quality, own]);
 
   // 1. The map, ground and forecast. Only the choices that change them run this again.
   useEffect(() => {
@@ -56,24 +89,24 @@ export function Studio() {
       setError("");
       setParts(null);
       setStatus({ label: "Loading places", p: 0.02 });
-      gather({ selection: JSON.parse(area), style, hours, ratio, detail: false, colors: JSON.parse(tints) }, (label, p) => live && setStatus({ label, p }))
+      load({ selection: JSON.parse(area), style, ratio, detail: false, colors: JSON.parse(tints), values: JSON.parse(chosen) }, (label, p) => live && setStatus({ label, p }))
         .then((x) => { if (live) { setParts(x); setStatus(null); } })
         .catch((e: Error) => { if (live) { setError(e.message); setStatus(null); } });
     }, 350); // several taps in a row cost one map load
     return () => { live = false; clearTimeout(wait); };
-  }, [area, style, hours, ratio, retry, tints]);
+  }, [load, area, style, ratio, retry, tints, chosen]);
 
   // While you watch the preview, the full-detail map loads in the background, so making the file starts at once.
   useEffect(() => {
     if (!parts || quality === "hd") return;
     const wait = setTimeout(() => {
       if (ahead.current?.from === parts) return;
-      const full = gather({ ...parts.spec, detail: true }, () => {});
+      const full = load({ ...parts.ask, detail: true }, () => {});
       full.catch(() => { ahead.current = null; });
       ahead.current = { from: parts, full };
     }, 4000);
     return () => clearTimeout(wait);
-  }, [parts, quality]);
+  }, [parts, quality, load]);
 
   // 2. The preview: the same drawing code as the export, at screen size.
   useEffect(() => {
@@ -81,10 +114,9 @@ export function Studio() {
     if (!parts || !el || exporting !== null || made) return;
     el.width = PREVIEW_WIDTH;
     el.height = Math.round(PREVIEW_WIDTH * ratio);
-    let scene, film;
+    let film: Film;
     try {
-      scene = makeScene(parts, terrain, lift);
-      film = makeFilm(parts, scene, { width: el.width, height: el.height, seconds, title });
+      film = parts.ready.film({ width: el.width, height: el.height, seconds, title: title.trim() || parts.ready.title, sub: sub.trim() || parts.ready.sub });
     } catch (e) {
       queueMicrotask(() => setError((e as Error).message));
       return;
@@ -107,13 +139,13 @@ export function Studio() {
       raf = requestAnimationFrame(draw);
     };
     document.fonts.ready.then(() => (raf = requestAnimationFrame(draw)));
-    return () => { cancelAnimationFrame(raf); scene.dispose(); };
-  }, [parts, terrain, lift, seconds, title, playing, exporting, made, ratio]);
+    return () => { cancelAnimationFrame(raf); film.dispose(); };
+  }, [parts, seconds, title, sub, playing, exporting, made, ratio]);
 
   const drop = useCallback(() => setMade((m) => { if (m) URL.revokeObjectURL(m.url); return null; }), []);
   const change = <T,>(set: (v: T) => void) => (v: T) => { drop(); set(v); };
 
-  async function produce(kind: "video" | "cover") {
+  async function produce(kind: "video" | "cover", at?: number) {
     if (!parts) return;
     drop();
     setError("");
@@ -123,29 +155,28 @@ export function Studio() {
     try {
       lock = await navigator.wakeLock?.request("screen").catch(() => undefined);
       const want = QUALITIES.find((q) => q.id === quality)!.width;
-      const out = await bestSize(want, ratio);
-      const sharp = out.width > 1080 ? await (ahead.current?.from === parts ? ahead.current.full : gather({ ...parts.spec, detail: true }, () => {})) : parts;
+      const out = kind === "cover" ? { width: want, height: Math.round((want * ratio) / 2) * 2 } : await bestSize(want, ratio);
+      const sharp = out.width > 1080 ? await (ahead.current?.from === parts ? ahead.current.full : load({ ...parts.ask, detail: true }, () => {})) : parts;
       const el = document.createElement("canvas");
       el.width = out.width;
       el.height = out.height;
       const g = el.getContext("2d")!;
-      const scene = makeScene(sharp, terrain, lift);
+      const film = sharp.ready.film({ ...out, seconds, title: title.trim() || parts.ready.title, sub: sub.trim() || parts.ready.sub });
       try {
-        const film = makeFilm(sharp, scene, { ...out, seconds, title });
         const stamp = new Date().toISOString().slice(0, 10);
         let file: File;
         if (kind === "cover") {
-          film.draw(g, Math.min(clock.current, seconds - 0.001));
+          film.draw(g, at ?? Math.min(clock.current, seconds - 0.001));
           const blob = await new Promise<Blob>((ok, no) => el.toBlob((b) => (b ? ok(b) : no(new Error("The picture didn't save"))), "image/png"));
-          file = new File([blob], `wind-${stamp}-${out.width}x${out.height}.png`, { type: "image/png" });
+          file = new File([blob], `${id}-${stamp}-${out.width}x${out.height}.png`, { type: "image/png" });
         } else {
           const blob = await encode(el, seconds, (t) => film.draw(g, t), setExporting, ctl.signal);
           cover.current = await stillFrame(el, () => film.draw(g, seconds - 0.05));
-          file = new File([blob], `wind-${stamp}-${out.width}x${out.height}.mp4`, { type: "video/mp4" });
+          file = new File([blob], `${id}-${stamp}-${out.width}x${out.height}.mp4`, { type: "video/mp4" });
         }
         setMade({ url: URL.createObjectURL(file), file, note: `${out.width} × ${out.height}, ${(file.size / 1e6).toFixed(1)} MB${out.width < want ? " (the largest this phone can encode)" : ""}` });
       } finally {
-        scene.dispose();
+        film.dispose();
       }
     } catch (e) {
       if ((e as Error).name !== "AbortError") setError((e as Error).message);
@@ -157,8 +188,8 @@ export function Studio() {
 
   const share = () => made && navigator.share({ files: [made.file] }).catch(() => {});
 
-  const name = title.trim() || (parts ? defaultTitle(parts) : "Wind gusts");
-  const spec = { selection, style, hours, seconds, title, terrain, lift, width: quality === "hd" ? 1080 : 1440, colors };
+  const name = title.trim() || parts?.ready.title || heading;
+  const spec = { item: id, selection, style, seconds, title, sub, width: quality === "hd" ? 1080 : 1440, colors, values };
   async function ask(label: string, work: () => Promise<unknown>) {
     setNote("Sending…");
     try {
@@ -170,18 +201,14 @@ export function Studio() {
   }
   const keep = () => made && cover.current && ask("Saved to your gallery.", () => keepInGallery(name, size, made.file, cover.current!));
 
-  // What to know before posting.
-  const age = parts ? (parts.spec.hours && Math.round((parts.loaded - parts.field.run.getTime()) / 3_600_000)) : 0;
-  const warnings = parts ? [
-    age > 12 ? `The newest forecast run is ${age} hours old.` : "",
-    parts.plate.provider !== "mapbox" ? "Your map provider didn't answer, so the free backup map is used." : "",
-  ].filter(Boolean) : [];
+  const warnings = parts?.ready.notes ?? [];
+  const idle = parts && exporting === null;
 
   return (
     <main className="wrap">
       <header className="title">
-        <h1>3D Wind Gusts</h1>
-        <p>Live NOAA forecast over 3D terrain, on any of your maps.</p>
+        <h1>{heading}</h1>
+        <p>{blurb}</p>
       </header>
 
       <div className={s.stage}>
@@ -228,8 +255,9 @@ export function Studio() {
       )}
 
       <div className={s.row}>
-        <button type="button" className="btn btn-gold" disabled={!parts || exporting !== null} onClick={() => produce("video")}>Make video</button>
-        <button type="button" className="btn" disabled={!parts || exporting !== null} onClick={() => produce("cover")}>Save this frame</button>
+        {hub === "pages" && <button type="button" className="btn btn-gold" disabled={!idle} onClick={() => produce("cover", seconds - 0.05)}>Make picture</button>}
+        <button type="button" className={hub === "videos" ? "btn btn-gold" : "btn"} disabled={!idle} onClick={() => produce("video")}>Make video</button>
+        <button type="button" className="btn" disabled={!idle} onClick={() => produce("cover")}>Save this frame</button>
       </div>
 
       {warnings.length > 0 && (
@@ -253,23 +281,30 @@ export function Studio() {
         {note && <p className="hint" role="status" style={{ marginTop: 10 }}>{note}</p>}
       </section>
 
+      {item.options.length > 0 && (
+        <section className="glow" style={{ ["--g" as string]: "108, 155, 255" }}>
+          <Options options={item.options} values={values} onChange={(v) => { drop(); setValues(v); }} />
+          {JSON.stringify(values) !== JSON.stringify(defaults(item.options)) && <button type="button" className="btn" style={{ marginTop: 14 }} onClick={() => { drop(); setValues(defaults(item.options)); }}>Reset these choices</button>}
+        </section>
+      )}
+
       <section className="glow">
         <div className={s.group}>
           <p className={s.label}>Shape</p>
           <div className={s.seg}>{SIZES.map((x) => <button key={x.id} type="button" aria-pressed={size === x.id} onClick={() => change(setSize)(x.id)}>{x.label}</button>)}</div>
-          <p className={s.label}>Forecast</p>
-          <div className={s.seg}>{HOURS.map((x) => <button key={x.h} type="button" aria-pressed={hours === x.h} onClick={() => change(setHours)(x.h)}>{x.label}</button>)}</div>
           <p className={s.label}>Video length</p>
-          <div className={s.seg}>{SECONDS.map((x) => <button key={x} type="button" aria-pressed={seconds === x} onClick={() => change(setSeconds)(x)}>{x} sec</button>)}</div>
+          <div className={s.seg}>{item.seconds.choices.map((x) => <button key={x} type="button" aria-pressed={seconds === x} onClick={() => change(setSeconds)(x)}>{x} sec</button>)}</div>
           <p className={s.label}>Quality</p>
           <div className={s.seg}>{QUALITIES.map((x) => <button key={x.id} type="button" aria-pressed={quality === x.id} onClick={() => change(setQuality)(x.id)}>{x.label}</button>)}</div>
         </div>
       </section>
 
-      <section className="glow" style={{ ["--g" as string]: "169, 139, 255" }}>
-        <p className={s.label}>Area</p>
-        <AreaPicker value={selection} onChange={(v) => { drop(); setArea(v); }} />
-      </section>
+      {item.area !== "none" && (
+        <section className="glow" style={{ ["--g" as string]: "169, 139, 255" }}>
+          <p className={s.label}>Area</p>
+          <AreaPicker value={selection} onChange={(v) => { drop(); if (item.area === "mine") setArea(v); else setOwn(v); }} />
+        </section>
+      )}
 
       <section className="glow" style={{ ["--g" as string]: "242, 199, 92" }}>
         <p className={s.label}>Map</p>
@@ -279,11 +314,9 @@ export function Studio() {
       <section className="glow">
         <div className={s.group}>
           <label className={s.label} htmlFor="title">Title</label>
-          <input id="title" className={s.text} value={title} maxLength={46} placeholder={parts ? defaultTitle(parts) : "Wind gusts"} onChange={(e) => change(setTitle)(e.target.value)} />
-          <label className={s.label} htmlFor="terrain">Terrain height</label>
-          <input id="terrain" type="range" className={s.range} min={0} max={2.5} step={0.1} value={terrain} onChange={(e) => change(setTerrain)(Number(e.target.value))} />
-          <label className={s.label} htmlFor="lift">Wind lift</label>
-          <input id="lift" type="range" className={s.range} min={0} max={2.5} step={0.1} value={lift} onChange={(e) => change(setLift)(Number(e.target.value))} />
+          <input id="title" className={s.text} value={title} maxLength={46} placeholder={parts?.ready.title ?? heading} onChange={(e) => change(setTitle)(e.target.value)} />
+          <label className={s.label} htmlFor="sub">Line under the title</label>
+          <input id="sub" className={s.text} value={sub} maxLength={80} placeholder={parts?.ready.sub ?? ""} onChange={(e) => change(setSub)(e.target.value)} />
         </div>
       </section>
     </main>

@@ -6,7 +6,7 @@
 3. First new screen: 3D wind video: DONE (broadcast look from the Weather Center, `src/studio/broadcast.ts`: reuse it for every video and graphic)
 4. Background rendering (GitHub runners), Ready alerts, Gallery, templates, Morning Pack: DONE. Taps render on Modal: 32 cores, the film drawn in 8 pieces and joined (Modal GPUs need a payment card on the account, so renders stay on CPU).
 5. Sections, reorder, rename, color controls, templates: DONE
-6. SPC outlooks, severe probability, warnings and reports, live severe page
+6. IN PROGRESS: SPC Outlook (Days 1-3, all hazards) and Severe Probability (Days 1-7) DONE; next: warnings, warnings and reports, live severe page
 7. CPC, drought, outages, fall, daylight
 8. Daily Brief, astronomy, storm timing, imported posters
 9. Imported videos
@@ -18,7 +18,7 @@
 15. Record Smasher, Risk Ladder, Fire Size, Season So Far
 16-20. New videos   21-23. New pages   24. Posters   25-26. Editor: DONE   27. Android APK, limit meter, big screen, final sweep: DONE (sweep repeats after Phases 6-24)
 
-**Owner, 2026-12-31:** finish everything that is not video or page graphics first (editor, meter, big screen, APK, sweep); the owner then raises the model for Phases 6-24.
+**Owner, 2026-12-31:** model raised; build every page and video now, world class. Push after every two finished, never stop between them, and give the owner the quality promise after every five.
 
 ## Services
 - Vercel project `jays-wx-command` (team `jays20`). Not Git-linked: deploy with `vercel deploy --prod` using the owner's token.
@@ -29,7 +29,13 @@
 - Supabase tables `recipes`, `renders`, `push_subs` (RLS, service role only).
 - Vercel env also: VAPID_PUBLIC, VAPID_PRIVATE, MODAL_TOKEN_ID, MODAL_TOKEN_SECRET.
 
+## How an item is built
+- One studio screen (`src/components/studio/Studio.tsx`) runs every item. An item is a `Studio` object in `src/studio/items/` (options, length, area, `gather` -> `film`), listed in `items/index.ts` and `src/lib/catalog.ts`. The render machine, templates and Morning Pack use the same object (`CloudSpec.item` + `values`).
+- 3D maps: `stage.ts` (map, ground, borders, layout) + `maps/scene.ts` (painted, raised layers) + `maps/film.ts` (camera, sweep, towns) + a panel such as `maps/ladder.ts`. Panels sit under the map stage, never on it.
+- Colors: `maps/palettes.ts`, editable in Settings through `src/studio/colors.ts`.
+
 ## Free-limit ledger
+- SPC and NWS outlooks: read by the phone straight from spc.noaa.gov and mapservices.weather.noaa.gov (both allow it), kept 5 minutes. Nothing through Vercel.
 - Functions: `/api/unlock` only (runs once per device). Every page is static; the lock is a routing rule.
 - Stored: brand images and icons (~1 MB), map outlines and city list (`public/geo`). Database: PIN tries, kept one day.
 - Wind data: GitHub Action `wind.yml` 4 times a day (free, public repo) replaces the orphan `data` branch; the phone reads it from raw.githubusercontent.com, never through Vercel.
@@ -56,3 +62,5 @@
 - Background renders took over 10 minutes (3D on a CPU): now drawn in pieces side by side; particle paths are seeded, so pieces join without a seam.
 - Render button answered 'machine didn't answer': the GitHub token had no write permission. Taps now use Modal.
 - Logo cut-out kept a black square; menu button had a grey box. Fixed before first release.
+- SPC's Day 4-8 GeoJSON files were a month old (Dec 2) while the outlook itself was current: Days 4-7 now come from the NWS map service, and an out-of-date file says so instead of looking quiet.
+- Canadian towns shared the code "CA" with California and were labeled on US maps: they are "CAN" now.

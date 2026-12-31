@@ -29,6 +29,6 @@ fs.writeFileSync("public/geo/outlines.json", JSON.stringify(outlines));
 const list = cities
   .filter((c) => ["US", "CA", "MX"].includes(c.country) && c.population >= 8000)
   .sort((a, b) => b.population - a.population)
-  .map((c) => [c.name.replace(/(-(Davidson|Fayette)|\/.*| \(balance\)| (metropolitan|consolidated|urban) .*)/gi, ""), c.country === "US" ? c.adminCode : c.country, r(c.loc.coordinates[0]), r(c.loc.coordinates[1]), c.population]);
+  .map((c) => [c.name.replace(/(-(Davidson|Fayette)|\/.*| \(balance\)| (metropolitan|consolidated|urban) .*)/gi, ""), c.country === "US" ? c.adminCode : c.country === "CA" ? "CAN" : c.country, // "CA" is California r(c.loc.coordinates[0]), r(c.loc.coordinates[1]), c.population]);
 fs.writeFileSync("public/geo/cities.json", JSON.stringify(list));
 console.log(states.length, "states", outlines.length, "outlines", list.length, "cities");

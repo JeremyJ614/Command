@@ -10,7 +10,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: { unoptimized: true },
   async redirects() {
-    if (!key) return [];
+    const moved = [{ source: "/social-videos/wind", destination: "/social-videos/wind-3d", permanent: false }];
+    if (!key) return moved;
     return [
       {
         source: "/((?!unlock|api/|_next/|brand/|icons/|vendor/|geo/|models/|\\.well-known/|sw\\.js|manifest\\.webmanifest|favicon\\.ico).*)",
@@ -18,6 +19,7 @@ const nextConfig: NextConfig = {
         destination: "/unlock",
         permanent: false,
       },
+      ...moved,
     ];
   },
   async headers() {
