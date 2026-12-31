@@ -1,7 +1,9 @@
 /** The phone's side of background renders. Called only on a tap or when the gallery opens: no polling. */
 import { createHash, timingSafeEqual } from "node:crypto";
+import { after } from "next/server";
 import { cleanName, cleanSizes, cleanSpec, isId, type CloudSize, type CloudSpec, type Recipe, type Render } from "@/lib/cloud";
-import { dispatchRender, insert, remove, removeFiles, reply, select, thumbPath, update, uploadUrl, videoPath, viewUrls } from "@/lib/server/db";
+import { insert, remove, removeFiles, reply, select, thumbPath, update, uploadUrl, videoPath, viewUrls } from "@/lib/server/db";
+import { startRenders } from "@/lib/server/modal";
 
 function unlocked(req: Request) {
   const key = process.env.DEVICE_KEY;
@@ -28,12 +30,23 @@ export async function GET(req: Request) {
   return reply({ recipes, renders, pushKey: process.env.VAPID_PUBLIC ?? null });
 }
 
+/** The first start after an update builds the machine image, which takes a few minutes. */
+export const maxDuration = 300;
+
+/** Answers the phone at once; the machines start right after. */
+const start = (ids: string[]) =>
+  after(() =>
+    startRenders(ids).catch(async (e: Error) => {
+      console.error("render start", e.message.slice(0, 300));
+      await update("renders", `id=in.(${ids.join(",")})&status=eq.queued`, { status: "failed", note: "The render machine didn't start." });
+    }),
+  );
+
 async function queue(name: string, spec: CloudSpec, sizes: CloudSize[], recipe: string | null) {
   const rows = await insert<{ id: string }>("renders", sizes.map((size) => ({ name, spec, size, recipe_id: recipe })));
   const ids = rows.map((r) => r.id);
-  if (await dispatchRender(ids)) return reply({ ok: true, ids });
-  await update("renders", `id=in.(${ids.join(",")})`, { status: "failed", note: "The render machine didn't answer." });
-  return reply({ error: "The render machine didn't answer. Try again in a minute." }, 502);
+  start(ids);
+  return reply({ ok: true, ids });
 }
 
 export async function POST(req: Request) {
@@ -73,9 +86,8 @@ export async function POST(req: Request) {
     case "retry": {
       const [r] = id ? await update<{ id: string }>("renders", `id=eq.${id}&status=eq.failed&spec=not.is.null`, { status: "queued", note: null, created_at: new Date().toISOString() }) : [];
       if (!r) return reply({ error: "That one can't be retried." }, 404);
-      if (await dispatchRender([r.id])) return reply({ ok: true });
-      await update("renders", `id=eq.${r.id}`, { status: "failed", note: "The render machine didn't answer." });
-      return reply({ error: "The render machine didn't answer." }, 502);
+      start([r.id]);
+      return reply({ ok: true });
     }
     case "upload": {
       // A video made on the phone, kept in the gallery.

@@ -1,11 +1,12 @@
 /**
- * The render machine's side. No shared password: GitHub signs a short-lived identity token for the
- * workflow run, and only runs of this repository's own branches are accepted.
+ * The render machine's side. No shared password is stored anywhere: GitHub runs (the Morning Pack)
+ * show GitHub's own signed identity token; a Modal machine shows a one-hour pass for its one render.
  */
 import { createPublicKey, verify, type JsonWebKeyInput } from "node:crypto";
 import webpush from "web-push";
 import { isId, type CloudSize, type CloudSpec, type Recipe } from "@/lib/cloud";
 import { REPO, insert, remove, removeFiles, reply, select, thumbPath, update, uploadUrl, videoPath } from "@/lib/server/db";
+import { ticketFits } from "@/lib/server/ticket";
 
 const ISSUER = "https://token.actions.githubusercontent.com";
 const BRANCHES = ["refs/heads/main", "refs/heads/claude/friendly-faraday-2x6lmh"];
@@ -63,11 +64,15 @@ async function alertPhone(ids: string[]) {
 }
 
 export async function POST(req: Request) {
-  if (!(await fromGitHub(req))) return reply({ error: "Refused." }, 401);
   const b = (await req.json().catch(() => ({}))) as { action?: string; id?: unknown; ids?: unknown; bytes?: unknown; note?: unknown };
   const id = isId(b.id) ? b.id : null;
   const ids = (Array.isArray(b.ids) ? b.ids : []).filter(isId);
   const note = typeof b.note === "string" ? b.note.slice(0, 200) : null;
+
+  const ticket = /^Ticket (.+)$/.exec(req.headers.get("authorization") ?? "")?.[1];
+  const only = id ?? (ids.length === 1 ? ids[0] : null);
+  const allowed = ticket ? b.action !== "plan" && !!only && ticketFits(ticket, only) : await fromGitHub(req);
+  if (!allowed) return reply({ error: "Refused." }, 401);
 
   if (b.action === "plan") {
     await cleanup();

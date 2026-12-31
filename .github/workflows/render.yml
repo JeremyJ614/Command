@@ -1,6 +1,7 @@
 name: Render videos
 
-# Free on a public repository. One machine per video, up to four at once.
+# The Morning Pack. Free on a public repository. One machine per video, up to four at once.
+# (Videos asked for in the app run on Modal; see src/lib/server/modal.ts.)
 on:
   workflow_dispatch:
     inputs:
@@ -8,8 +9,6 @@ on:
         description: Render ids, comma separated (empty makes the Morning Pack)
         required: false
         default: ""
-  repository_dispatch:
-    types: [render]
   schedule:
     - cron: "7 9 * * *" # about 4-5 AM Eastern, after the newest wind run
 
@@ -28,7 +27,7 @@ jobs:
       - id: plan
         run: node scripts/runner.mjs plan
         env:
-          IDS: ${{ inputs.ids || github.event.client_payload.ids }}
+          IDS: ${{ inputs.ids }}
 
   render:
     needs: plan

@@ -4,7 +4,7 @@
 1. Foundation and go-live: DONE (theme, fonts, branding, icon, Storm Diamonds menu, PIN lock, PWA)
 2. Map and studio engine: DONE (9 maps + 3D terrain, Mapbox capped at 10,000/month then MapLibre, location checkboxes, both sizes, on-phone export)
 3. First new screen: 3D wind video: DONE (broadcast look from the Weather Center, `src/studio/broadcast.ts`: reuse it for every video and graphic)
-4. Background rendering (GitHub runners), Ready alerts, Gallery, templates, Morning Pack: DONE. Modal GPU lane: still to add.
+4. Background rendering (GitHub runners), Ready alerts, Gallery, templates, Morning Pack: DONE. Taps render on Modal (8 CPU cores; GPU still to try).
 5. Sections, reorder, rename, color controls, templates
 6. SPC outlooks, severe probability, warnings and reports, live severe page
 7. CPC, drought, outages, fall, daylight
@@ -23,9 +23,9 @@
 - Supabase project `Command` (`qlokpxdhsnhmewjnlugw`): `unlock_attempts` table (PIN rate limit).
 - Vercel env: APP_PIN, DEVICE_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_MAPBOX_TOKEN.
 
-- Render flow: phone -> `/api/cloud` -> `render.yml` (one runner per video) -> `/api/runner` (GitHub OIDC, no stored secret) -> private bucket `renders` -> web push.
+- Render flow: phone -> `/api/cloud` -> Modal sandbox (one-hour pass), or the daily `render.yml` for the Morning Pack (GitHub OIDC) -> `/api/runner` -> private bucket `renders` -> web push.
 - Supabase tables `recipes`, `renders`, `push_subs` (RLS, service role only).
-- Vercel env also: VAPID_PUBLIC, VAPID_PRIVATE, GH_DISPATCH_TOKEN.
+- Vercel env also: VAPID_PUBLIC, VAPID_PRIVATE, MODAL_TOKEN_ID, MODAL_TOKEN_SECRET.
 
 ## Free-limit ledger
 - Functions: `/api/unlock` only (runs once per device). Every page is static; the lock is a routing rule.
@@ -35,6 +35,7 @@
 - `/api/cloud` and `/api/runner`: a few short calls per video, no polling, no cron on Vercel. The daily Morning Pack cron is GitHub's (09:07 UTC).
 - Stored videos: at most 700 MB or 14 days (Supabase free storage is 1 GB). New dependency: web-push (server only).
 - Cloud renders use up to 2 Mapbox loads each, outside the phone's own counter.
+- Modal: about $0.07 per video from the $30 monthly free credit. New server dependency: modal (7 MB).
 - Dependencies for the map and export engine: mapbox-gl, maplibre-gl, mediabunny (browser only).
 
 ## Commands
@@ -44,4 +45,5 @@
 - Wind film: the owner rejected the first frame design; rebuilt in the Weather Center's style.
 - Needle-like peaks in the Rockies: elevation is smoothed before meshing.
 - One Mapbox account answers 429 for satellite imagery: the plate falls back to MapLibre by itself.
+- Render button answered 'machine didn't answer': the GitHub token had no write permission. Taps now use Modal.
 - Logo cut-out kept a black square; menu button had a grey box. Fixed before first release.

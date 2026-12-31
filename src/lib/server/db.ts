@@ -40,20 +40,5 @@ export async function viewUrls(paths: string[]) {
 export const removeFiles = (ids: string[]) => (ids.length ? call(`${STORE}/object/renders`, "DELETE", { prefixes: ids.flatMap((id) => [videoPath(id), thumbPath(id)]) }) : null);
 
 export const REPO = "JeremyJ614/Command";
-export async function dispatchRender(ids: string[]) {
-  const token = process.env.GH_DISPATCH_TOKEN;
-  if (!token) {
-    console.error("render trigger: GH_DISPATCH_TOKEN is not set");
-    return false;
-  }
-  const r = await fetch(`https://api.github.com/repos/${REPO}/dispatches`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json", "User-Agent": "wx-command" },
-    body: JSON.stringify({ event_type: "render", client_payload: { ids: ids.join(",") } }),
-    cache: "no-store",
-  });
-  if (r.status !== 204) console.error("render trigger", r.status, (await r.text()).slice(0, 200));
-  return r.status === 204;
-}
 
 export const reply = (data: unknown, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });

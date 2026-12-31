@@ -1,4 +1,5 @@
-// Runs on GitHub Actions. Signs in with the run's own identity token, so no secret is stored there.
+// Runs on a render machine (GitHub Actions or Modal). It signs in with a one-render pass, or with
+// the run's own identity token, so no secret is stored there.
 // Public logs: print ids and states only, never a job's contents.
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
@@ -7,15 +8,18 @@ const APP = "https://jays-wx-command.vercel.app";
 const temp = process.env.RUNNER_TEMP ?? ".";
 const jobFile = `${temp}/job.json`;
 
-async function call(body) {
+async function signIn() {
+  if (process.env.RENDER_TICKET) return `Ticket ${process.env.RENDER_TICKET}`;
   const t = await fetch(`${process.env.ACTIONS_ID_TOKEN_REQUEST_URL}&audience=wx-command`, { headers: { Authorization: `bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` } });
-  const { value } = await t.json();
-  const r = await fetch(`${APP}/api/runner`, { method: "POST", headers: { Authorization: `Bearer ${value}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return `Bearer ${(await t.json()).value}`;
+}
+async function call(body) {
+  const r = await fetch(`${APP}/api/runner`, { method: "POST", headers: { Authorization: await signIn(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(`app answered ${r.status}`);
   return r.json();
 }
 const list = (s) => (s ?? "").replace(/[[\]"\s]/g, "").split(",").filter(Boolean);
-const output = (k, v) => appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`);
+const output = (k, v) => process.env.GITHUB_OUTPUT && appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`);
 
 async function render(job) {
   const { chromium } = await import("playwright");
