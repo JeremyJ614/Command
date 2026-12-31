@@ -1,0 +1,11 @@
+.hero { display: grid; justify-items: center; text-align: center; gap: 6px; }
+.logo { width: min(58vw, 290px); height: auto; filter: drop-shadow(0 0 28px rgba(108, 155, 255, 0.45)); animation: float 7s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-8px); } }
+.hero h1 { font-size: clamp(27px, 8vw, 40px); background: linear-gradient(100deg, #fff6d3, #f2c75c 40%, #fff0bd 60%, #c99a35); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.doors { display: grid; gap: 14px; }
+.door { display: flex; gap: 18px; align-items: center; }
+.door b { display: block; font: 400 21px var(--head); }
+.door small { display: block; color: var(--muted); font-size: 14.5px; line-height: 1.4; }
+.gem { flex: none; width: 46px; height: 46px; margin: 4px; transform: rotate(45deg); border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, rgba(var(--g), 0.9), rgba(var(--g), 0.2)); box-shadow: 0 0 24px -2px rgba(var(--g), 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.gem i { transform: rotate(-45deg); display: grid; }
+.gem svg { width: 24px; height: 24px; color: #fff; }

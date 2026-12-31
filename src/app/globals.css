@@ -1,0 +1,63 @@
+/* Royal storm: deep sapphire night, gold leaf, amethyst and sky light. Dark surfaces everywhere. */
+:root {
+  color-scheme: dark;
+  --bg: #080a1a;
+  --surface: #111433;
+  --surface2: #191d45;
+  --line: #2d336b;
+  --text: #eef0ff;
+  --muted: #a9afdc;
+  --accent: #f2c75c;
+  --sapphire: #6c9bff;
+  --violet: #a98bff;
+  --sky: #5fd4f5;
+  --good: #67e0a3;
+  --bad: #ff8d9b;
+  --head: var(--font-head), Georgia, serif;
+  --body: var(--font-body), Georgia, serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--text); font: 16px/1.55 var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+h1, h2, h3 { font-family: var(--head); font-weight: 400; line-height: 1.12; margin: 0; text-wrap: balance; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
+
+.sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.sky i { position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; opacity: 0.5; will-change: transform; animation: drift 34s ease-in-out infinite alternate; }
+.sky i:nth-child(1) { top: -55vmax; left: -20vmax; background: radial-gradient(closest-side, #35328f, transparent); }
+.sky i:nth-child(2) { top: -20vmax; right: -60vmax; background: radial-gradient(closest-side, #123f7a, transparent); animation-duration: 47s; animation-delay: -12s; }
+.sky i:nth-child(3) { bottom: -65vmax; left: -10vmax; background: radial-gradient(closest-side, #4a2560, transparent); animation-duration: 61s; animation-delay: -30s; }
+@keyframes drift { to { transform: translate3d(8vmax, 6vmax, 0) scale(1.15); } }
+
+.wrap { max-width: 720px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top, 0px)) 16px 140px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.title { display: grid; gap: 4px; }
+.title h1 { font-size: 30px; background: linear-gradient(100deg, #fff2c4, var(--accent) 45%, #c99a35); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.title p { margin: 0; color: var(--muted); }
+
+/* Glass card with a slow light running round its edge (from the glowing components kit, restyled). */
+.glow { --g: 108, 155, 255; position: relative; border-radius: 20px; padding: 18px; background: linear-gradient(160deg, rgba(var(--g), 0.14), rgba(17, 20, 51, 0.86) 45%), var(--surface); border: 1px solid rgba(var(--g), 0.34); box-shadow: 0 14px 40px -18px rgba(var(--g), 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.07); overflow: hidden; }
+.glow::after { content: ""; position: absolute; left: 0; top: 0; width: 45%; height: 1px; background: linear-gradient(90deg, transparent, rgb(var(--g)), transparent); animation: run 5.5s var(--ease) infinite; }
+@keyframes run { from { transform: translateX(-100%); } to { transform: translateX(330%); } }
+a.glow { transition: transform 0.25s var(--spring); }
+a.glow:active { transform: scale(0.975); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 22px; border-radius: 100px; border: 1px solid rgba(242, 199, 92, 0.5); background: linear-gradient(180deg, #232857, #12152f); box-shadow: 0 0 18px rgba(242, 199, 92, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.1); cursor: pointer; font-family: var(--head); transition: transform 0.2s var(--spring), border-color 0.2s; }
+.btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(0.97); }
+.btn-gold { background: linear-gradient(180deg, #ffe39a, #d9a135); color: #1b1436; border-color: #fff0bd; box-shadow: 0 6px 26px -6px rgba(242, 199, 92, 0.8); }
+.btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+
+.field { display: grid; gap: 6px; }
+.field label { font-family: var(--head); }
+.field input { width: 100%; min-height: 48px; border-radius: 14px; border: 1px solid var(--line); background: #0b0d24; padding: 10px 14px; }
+.field input:focus { border-color: var(--sapphire); box-shadow: 0 0 20px -4px rgba(108, 155, 255, 0.7); outline: none; }
+.hint { color: var(--muted); font-size: 14px; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
