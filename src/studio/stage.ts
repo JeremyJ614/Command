@@ -4,7 +4,7 @@ import { loadLogo } from "./brand";
 import { broadcastFonts, type Fonts } from "./broadcast";
 import { elevationGrid } from "./elevation";
 import { boxFor, toBox, type Bounds, type Box } from "./geo";
-import { boundsOf, loadCities, loadOutlines, loadStates, type City, type Selection, type State } from "./places";
+import { boundsOf, loadTowns, loadCities, loadOutlines, loadStates, type City, type Selection, type State } from "./places";
 import { basemapPlate, type Plate } from "./plate";
 import type { Line, Rect } from "./scene3d";
 
@@ -70,7 +70,7 @@ export function loadStage(ask: Ask, progress: (label: string, p: number) => void
 
 async function build({ selection, style, layout, detail }: Ask, progress: (label: string, p: number) => void): Promise<Stage> {
   progress("Loading places", 0.04);
-  const [states, cities, outlines, logo, fonts] = await Promise.all([loadStates(), loadCities(), loadOutlines(), loadLogo(), broadcastFonts()]);
+  const [states, cities, outlines, logo, fonts] = await Promise.all([loadStates(), selection.kind === "spot" && selection.miles <= 90 ? loadTowns() : loadCities(), loadOutlines(), loadLogo(), broadcastFonts()]);
   const { box, focus } = mapBox(boundsOf(selection, states), layout);
   const depth = (box.y1 - box.y0) / (box.x1 - box.x0);
   const cols = 480, rows = Math.round(cols * depth), elevCols = 768, elevRows = Math.round(elevCols * depth);

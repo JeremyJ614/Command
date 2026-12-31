@@ -2,7 +2,7 @@
 """Wind grids for the app, from NOAA's open data: HRRR (3 km, 48 h) and GFS (5 days).
 
 Each forecast hour becomes one PNG: red = gust in mph, green/blue = 10 m u/v wind
-(value = m/s * 2 + 128). meta.json lists the hours, the peak and the pressure centres.
+(value = m/s * 2 + 128). A second gray PNG holds the 2 m dew point: °F = value / 2 - 30. meta.json lists the hours, the peak and the pressure centres.
 """
 import argparse, json, math, sys, time, urllib.request
 from datetime import datetime, timedelta, timezone
@@ -19,6 +19,7 @@ FIELDS = {
     "u": (":UGRD:10 m above ground:",),
     "v": (":VGRD:10 m above ground:",),
     "msl": (":MSLMA:mean sea level:", ":PRMSL:mean sea level:"),
+    "dew": (":DPT:2 m above ground:",),
 }
 
 
@@ -35,7 +36,7 @@ def get(url, rng=None, tries=4):
 
 
 def messages(url):
-    """The four fields of one forecast hour, fetched by byte range."""
+    """The fields of one forecast hour, fetched by byte range."""
     lines = get(url + ".idx").decode().splitlines()
     starts = [int(x.split(":")[1]) for x in lines]
     out = {}
@@ -145,6 +146,8 @@ def build(name, template, run, hours, bbox, step, out):
         rgb = np.dstack([mph, np.clip(u * 2 + 128, 0, 255), np.clip(v * 2 + 128, 0, 255)])
         file = f"f{f:03d}.png"
         Image.fromarray(np.round(rgb).astype(np.uint8), "RGB").save(folder / file, optimize=True)
+        dew = (sample(m["dew"]) - 273.15) * 1.8 + 32
+        Image.fromarray(np.round(np.clip((dew + 30) * 2, 0, 255)).astype(np.uint8), "L").save(folder / f"d{f:03d}.png", optimize=True)
         frames.append({
             "f": f, "valid": (run + timedelta(hours=f)).strftime("%Y-%m-%dT%H:00:00Z"), "file": file,
             "max": int(round(float(mph.max()))), "centres": centres(msl / 100, lats, lons, step),
@@ -153,7 +156,7 @@ def build(name, template, run, hours, bbox, step, out):
     meta = {
         "model": name.upper(), "run": run.strftime("%Y-%m-%dT%H:00:00Z"),
         "bbox": [float(lon1[0]), float(lat1[-1]), float(lon1[-1]), float(lat1[0])],
-        "cols": len(lon1), "rows": len(lat1), "frames": frames,
+        "cols": len(lon1), "rows": len(lat1), "dew": True, "frames": frames,
     }
     (folder / "meta.json").write_text(json.dumps(meta, separators=(",", ":")))
 
@@ -161,10 +164,13 @@ def build(name, template, run, hours, bbox, step, out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="site/wind", type=Path)
+    ap.add_argument("--only", choices=["hrrr", "gfs"])
     a = ap.parse_args()
     hrrr_hours = list(range(0, 19)) + list(range(21, 49, 3))
-    build("hrrr", HRRR, latest(HRRR, {0, 6, 12, 18}, 48), hrrr_hours, (-128, 21, -65, 52), 0.06, a.out)
-    build("gfs", GFS, latest(GFS, {0, 6, 12, 18}, 120), range(0, 121, 3), (-170, 12, -50, 62), 0.25, a.out)
+    if a.only != "gfs":
+        build("hrrr", HRRR, latest(HRRR, {0, 6, 12, 18}, 48), hrrr_hours, (-128, 21, -65, 52), 0.06, a.out)
+    if a.only != "hrrr":
+        build("gfs", GFS, latest(GFS, {0, 6, 12, 18}, 120), range(0, 121, 3), (-170, 12, -50, 62), 0.25, a.out)
 
 
 if __name__ == "__main__":

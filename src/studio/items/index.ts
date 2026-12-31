@@ -22,6 +22,8 @@ const LOAD: Record<string, () => Promise<Studio>> = {
   "lake-effect": () => import("./lakefx").then((m) => m.lakeEffect),
   "chase-replay": () => import("./chase").then((m) => m.chaseReplay),
   "chase-3d": () => import("./chase").then((m) => m.chase3d),
+  "gulf-moisture": () => import("./gulf").then((m) => m.gulf),
+  "breaking-warning": () => import("./breaking").then((m) => m.breaking),
   "warming-stripes": () => import("./stripes").then((m) => m.stripes),
   "week-ahead": () => import("./week").then((m) => m.week),
   astronomy: () => import("./astronomy").then((m) => m.astronomy),

@@ -8,7 +8,7 @@
 5. Sections, reorder, rename, color controls, templates: DONE
 6. SPC Outlook, Severe Probability, Warnings Watches & Advisories, Warnings & Reports, Live Severe Weather: DONE
 7. Climate Outlooks (all CPC), US Drought Monitor, Power Outages, Fall Color playback, Fall Statistics (both designs), Daylight Tracker: DONE
-8. Daily Brief, Storm Timing, Astronomy (page), Alert of the Hour (poster): DONE. Posters Storm Report Heat Grid, Snow Leaderboard, Hurricane Name Tracker: DONE (phase 8 complete). Phase 9, the imported videos: Earth in 24 Hours, Jet Stream Globe, Lake Effect from Space, Storm Chase Replay, Storm Chase Replay 3D, Warming Stripes and The Week Ahead DONE. Next: (Breaking Warning Card, Gulf Moisture Return, Five Biggest Fires, Atmosphere in Slices).
+8. Daily Brief, Storm Timing, Astronomy (page), Alert of the Hour (poster): DONE. Posters Storm Report Heat Grid, Snow Leaderboard, Hurricane Name Tracker: DONE (phase 8 complete). Phase 9, the imported videos: Earth in 24 Hours, Jet Stream Globe, Lake Effect from Space, Storm Chase Replay, Storm Chase Replay 3D, Warming Stripes, The Week Ahead, Breaking Warning Card and Gulf Moisture Return DONE. Next: (Five Biggest Fires, Atmosphere in Slices).
 9. Imported videos
 10. Warning videos, counters, tornado tracks, three-day risk
 11. Rain, future radar, 3D snow, hail, rainfall and flood maps
@@ -42,6 +42,7 @@
 `src/studio/painted.ts` (`plateFilm`, `placeOf`, `zoneOf`) plus `src/studio/sky/` (skies, clouds, storms, trees, sun, NASA moon; brought over from the Weather Center's own art). `area: "place"` items show only My places and city search; `mapless: true` hides the map picker.
 
 ## Free-limit ledger
+- `wind_grids.py` also writes one small gray dew point picture per forecast hour (`d###.png`) on the `data` branch, which each run replaces. `public/geo/towns.json` (0.7 MB, 266 KB zipped, Census 2024, `scripts/build_towns.py`) loads only for close maps. The breaking card reads api.weather.gov and NEXRAD from the phone.
 - Warming Stripes reads PRISM yearly temperatures from NOAA's Regional Climate Centers (ACIS GridData) and The Week Ahead reads api.weather.gov, both fetched by the phone; nothing stored.
 - Chase replays: `/api/chases` passes the owner's chase list through from the Weather Center's public, cached answer (one small call when a chase video opens). Radar scans come straight from the public NEXRAD Level III bucket to the phone (`src/studio/scans.ts`, unzipped with `bz2`, 16 KB, MIT), older chases from Iowa State's archive. `src/studio/skyview.ts` reads GOES pictures from NASA GIBS.
 - Globes: `src/studio/globe.ts` (planet, daylight, GOES GeoColor from NASA GIBS by the phone), `flow.ts` (wind streams), `public/globe/*.jpg` (1.3 MB, NASA public domain), `public/geo/world.json` (Natural Earth, built by `scripts/build_world.py`). Global winds and lightning come from the Weather repo's public data branch, read only (`src/studio/shared.ts`).

@@ -25,12 +25,18 @@ export const REGIONS: { name: string; states: string[] }[] = [
 ];
 
 let states: Promise<State[]> | undefined, cities: Promise<City[]> | undefined, outlines: Promise<[number, number][][]> | undefined;
+let towns: Promise<City[]> | undefined;
 const json = <T>(url: string) => fetch(url).then((r) => {
   if (!r.ok) throw new Error("Map data didn't load");
   return r.json() as Promise<T>;
 });
 export const loadStates = () => (states ??= json<State[]>("/geo/states.json"));
 export const loadCities = () => (cities ??= json<City[]>("/geo/cities.json"));
+/** Every incorporated town in the country, for close maps; bigger unincorporated places come from the short list. */
+export const loadTowns = () => (towns ??= Promise.all([json<City[]>("/geo/towns.json"), loadCities()]).then(([all, big]) => {
+  const near = new Set(all.flatMap(([, , x, y]) => [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => `${Math.round(x * 12) + a},${Math.round(y * 12) + b}`))));
+  return [...all, ...big.filter((c) => c[1].length === 2 && c[1] !== "MX" && !near.has(`${Math.round(c[2] * 12)},${Math.round(c[3] * 12)}`))].sort((a, b) => b[4] - a[4]);
+}));
 export const loadOutlines = () => (outlines ??= json<[number, number][][]>("/geo/outlines.json"));
 
 export function boundsOf(sel: Selection, all: State[]): Bounds {
