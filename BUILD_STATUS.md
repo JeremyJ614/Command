@@ -8,7 +8,7 @@
 5. Sections, reorder, rename, color controls, templates: DONE
 6. SPC Outlook, Severe Probability, Warnings Watches & Advisories, Warnings & Reports, Live Severe Weather: DONE
 7. Climate Outlooks (all CPC), US Drought Monitor, Power Outages, Fall Color playback, Fall Statistics (both designs), Daylight Tracker: DONE
-8. Daily Brief, Storm Timing, Astronomy (page), Alert of the Hour (poster): DONE. Posters Storm Report Heat Grid, Snow Leaderboard, Hurricane Name Tracker: DONE (phase 8 complete). Phase 9, the imported videos: Earth in 24 Hours, Jet Stream Globe, Lake Effect from Space, Storm Chase Replay, Storm Chase Replay 3D, Warming Stripes, The Week Ahead, Breaking Warning Card, Gulf Moisture Return, Five Biggest Fires and The Atmosphere in Slices DONE. People Under Warnings and the four warning counters DONE. Owner's order from 2026-12-31: the 25 new pages, then make sure no page plays a video, then the 19 posters, then back to the videos (next there: the tornado and three-day risk set).
+8. Daily Brief, Storm Timing, Astronomy (page), Alert of the Hour (poster): DONE. Posters Storm Report Heat Grid, Snow Leaderboard, Hurricane Name Tracker: DONE (phase 8 complete). Phase 9, the imported videos: Earth in 24 Hours, Jet Stream Globe, Lake Effect from Space, Storm Chase Replay, Storm Chase Replay 3D, Warming Stripes, The Week Ahead, Breaking Warning Card, Gulf Moisture Return, Five Biggest Fires and The Atmosphere in Slices DONE. People Under Warnings and the four warning counters DONE. Owner's order from 2026-12-31: the 25 new pages, then make sure no page plays a video, then the 19 posters, then back to the videos. New pages DONE so far: Snow Probability, Winter Severity Index, Ice Forecast. (Next videos: the tornado and three-day risk set).
 9. Imported videos
 10. Warning videos, counters, tornado tracks, three-day risk
 11. Rain, future radar, 3D snow, hail, rainfall and flood maps
@@ -42,6 +42,7 @@
 `src/studio/painted.ts` (`plateFilm`, `placeOf`, `zoneOf`) plus `src/studio/sky/` (skies, clouds, storms, trees, sun, NASA moon; brought over from the Weather Center's own art). `area: "place"` items show only My places and city search; `mapless: true` hides the map picker.
 
 ## Free-limit ledger
+- `winter/` on the `data` branch (87 small files, about 4 MB, replaced every six hours by `scripts/winter.py`): WPC snow and ice chances and percentiles for Snow Probability and Ice Forecast. Winter Severity Index reads the NWS map service from the phone.
 - `public/geo/people.bin` (1.4 MB, 0.8 MB zipped, 2020 Census, `scripts/build_people.py`, built once a decade) loads only for People Under Warnings. The counters read the Iowa Environmental Mesonet warning archive from the phone (about 0.75 MB a month of warnings, nothing stored).
 - `wind_grids.py` also writes `air/` (8 forecast hours at five heights, about 1 MB, replaced every run). Fires are read by the phone from the interagency fire center (NIFC ArcGIS, open to browsers).
 - `wind_grids.py` also writes one small gray dew point picture per forecast hour (`d###.png`) on the `data` branch, which each run replaces. `public/geo/towns.json` (0.7 MB, 266 KB zipped, Census 2024, `scripts/build_towns.py`) loads only for close maps. The breaking card reads api.weather.gov and NEXRAD from the phone.

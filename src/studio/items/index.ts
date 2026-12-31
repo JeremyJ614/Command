@@ -36,6 +36,9 @@ const LOAD: Record<string, () => Promise<Studio>> = {
   astronomy: () => import("./astronomy").then((m) => m.astronomy),
   brief: () => import("./brief").then((m) => m.brief),
   timing: () => import("./timing").then((m) => m.timing),
+  "snow-chance": () => import("./winter").then((m) => m.snowChance),
+  "ice-forecast": () => import("./winter").then((m) => m.iceForecast),
+  "winter-impact": () => import("./winter").then((m) => m.winterImpact),
   "severe-live": () => import("./live").then((m) => m.severeLive),
 };
 export const loadItem = (id: string): Promise<Studio> => {

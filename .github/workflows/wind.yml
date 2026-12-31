@@ -27,6 +27,9 @@ jobs:
       # This hurricane season and last from NHC, whose server a phone can't read directly. A miss never stops the wind.
       - run: node scripts/storms.mjs --out site/storms
         continue-on-error: true
+      # Snow and ice chances from WPC, for the same reason.
+      - run: python scripts/winter.py --out site/winter
+        continue-on-error: true
       - name: Publish
         run: |
           cd site

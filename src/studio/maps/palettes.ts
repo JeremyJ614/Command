@@ -37,6 +37,11 @@ export const PALETTES = {
   dew: p("Dew point", ["45°", "#8a6a3c"], ["50°", "#a9b04a"], ["55°", "#58b85a"], ["60°", "#17a97a"], ["65°", "#0f9fb5"], ["70°", "#3b6fe0"], ["75°", "#a04be0"]),
   stripes: p("Warming stripes", ["Much cooler", "#0a2f8f"], ["Cooler", "#1c5fd0"], ["Cool", "#4c9bea"], ["A little cool", "#a5d3f5"], ["A little warm", "#ffc9a3"], ["Warm", "#ff7f50"], ["Warmer", "#e2263a"], ["Much warmer", "#8f0524"]),
   earthday: p("Earth in 24 Hours", ["Lightning", "#8fd0ff"]),
+  snowamt: p("Snow amounts", ["1″", "#4f78c4"], ["2″", "#4aa3ec"], ["4″", "#5fd6ff"], ["6″", "#b9f1ff"], ["8″", "#ffffff"], ["12″", "#e3c4ff"], ["18″", "#c07bff"], ["24″", "#ff5fc8"], ["36″+", "#ffd166"]),
+  snowodds: p("Snow chances", ["10%", "#3a5fae"], ["20%", "#3f82d6"], ["30%", "#45a8f2"], ["40%", "#62cdfb"], ["50%", "#a4e9ff"], ["60%", "#f2fbff"], ["70%", "#dcc2ff"], ["80%", "#b77cff"], ["90%+", "#ff62cf"]),
+  iceamt: p("Ice amounts", ["Glaze", "#7fd6e8"], [".10″", "#8f9bff"], [".25″", "#c77bff"], [".50″", "#ff5fb4"], [".75″", "#ff5a63"], ["1″+", "#ffc24a"]),
+  iceodds: p("Ice chances", ["10%", "#4d6fb0"], ["20%", "#5a8fd0"], ["30%", "#7fb6ee"], ["40%", "#a8d4ff"], ["50%", "#d0c8ff"], ["60%", "#c99bff"], ["70%", "#e070e8"], ["80%", "#ff5fb4"], ["90%+", "#ff5a63"]),
+  wssi: p("Winter impacts", ["Below minor", "#b9cddd"], ["Minor", "#faf5a3"], ["Moderate", "#f7962f"], ["Major", "#e61f26"], ["Extreme", "#8a55c8"]),
   fall: p("Fall color", ["Just turned", "#b6d94c"], ["A few weeks in", "#f0a030"], ["Six weeks or more", "#c4301c"]),
 };
 export type PaletteId = keyof typeof PALETTES;
