@@ -25,7 +25,7 @@ export const daylight: Studio = {
   mapless: true,
   seconds: { choices: [12, 18, 25], value: 18 },
   options: [
-    { key: "hold", label: "Finish on", kind: "choice", choices: [{ value: "now", label: "Right now" }, { value: "sunrise", label: "Sunrise" }, { value: "noon", label: "Midday" }, { value: "sunset", label: "Sunset" }], value: "now" },
+    { key: "hold", label: "Finish on", pageLabel: "Show the sun at", kind: "choice", choices: [{ value: "now", label: "Right now" }, { value: "sunrise", label: "Sunrise" }, { value: "noon", label: "Midday" }, { value: "sunset", label: "Sunset" }], value: "now" },
   ],
   async gather(ask, progress) {
     progress("Finding the sun", 0.3);

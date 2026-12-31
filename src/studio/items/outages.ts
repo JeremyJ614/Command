@@ -25,7 +25,7 @@ export const outages: Studio = {
   seconds: { choices: [8, 12, 20], value: 12 },
   options: [
     { key: "rank", label: "Rank counties by", kind: "choice", choices: [{ value: "out", label: "Customers out" }, { value: "share", label: "Share of customers out" }], value: "out" },
-    { key: "fly", label: "Fly in to the hardest-hit area", kind: "toggle", value: true },
+    { key: "fly", label: "Fly in to the hardest-hit area", kind: "toggle", motion: true, value: true },
     { key: "lift", label: "County height", kind: "range", min: 0, max: 2.5, step: 0.1, value: 1 },
     { key: "terrain", label: "Terrain height", kind: "range", min: 0, max: 2.5, step: 0.1, value: 1 },
   ],

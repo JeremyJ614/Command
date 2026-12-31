@@ -14,7 +14,7 @@ import type { DrapeScene, DrapeView } from "./scene";
 
 export type Place = { name: string; u: number; v: number; color: string; value?: string; /** Bigger towns and higher levels first. */ rank: number };
 export type MapFilm = {
-  stage: Stage; scene: DrapeScene; width: number; height: number; seconds: number;
+  stage: Stage; scene: DrapeScene; width: number; height: number; seconds: number; page?: boolean;
   kick: string; title: string; sub: string; source: string;
   top: number;
   places: Place[];
@@ -35,16 +35,17 @@ export function mapFilm(o: MapFilm): Film {
   const { width: W, height: H, stage, scene, seconds } = o, k = W / 1080, L = stage.layout, font = stage.fonts;
   scene.resize(W, H);
   let veil: HTMLCanvasElement | null = null;
-  const wide = stage.focus, near = o.close ?? wide;
+  const wide = stage.focus, near = (!o.page && o.close) || wide;
   const fit = (k: number) => wide.map((v, i) => v + (near[i] - v) * k) as Rect;
   const view = (t: number): DrapeView => ({
     fit: fit(smooth((t - SWEEP.to - 0.2) / 2.2)),
     frame: o.frame?.(t) ?? 0, time: t, top: o.top,
     sweep: smooth((t - SWEEP.from) / (SWEEP.to - SWEEP.from)),
     rise: ease(t / 1.8),
-    pitch: 0.05 + (o.pitch ?? 0.66) * smooth(t / 2.6),
-    bearing: (-0.1 + 0.2 * smooth(t / seconds)) * smooth(t / 2.2),
-    zoom: 1.05 - 0.05 * ease(t / 2.4) + 0.03 * smooth((t - 2.4) / Math.max(1, seconds - 2.4)),
+    // A page is read, not watched: square to the reader and tilted less, so every state keeps its shape.
+    pitch: 0.05 + (o.pitch ?? 0.66) * (o.page ? 0.62 : 1) * smooth(t / 2.6),
+    bearing: o.page ? 0 : (-0.1 + 0.2 * smooth(t / seconds)) * smooth(t / 2.2),
+    zoom: o.page ? 1.03 : 1.05 - 0.05 * ease(t / 2.4) + 0.03 * smooth((t - 2.4) / Math.max(1, seconds - 2.4)),
   });
 
   // Towns are chosen once, from where the camera ends up, so none blink in and out as it drifts.
@@ -61,7 +62,7 @@ export function mapFilm(o: MapFilm): Film {
   }
   measure.font = `700 19px ${font.mono}`;
   for (const p of [...o.places].sort((a, b) => b.rank - a.rank)) {
-    if (chosen.length >= (o.labels ?? 9)) break;
+    if (chosen.length >= Math.round((o.labels ?? 9) * (o.page ? 1.6 : 1))) break;
     const [px, py] = scene.project(p.u, p.v), x = px / k, y = py / k;
     const w = Math.max(measure.measureText(p.name.toUpperCase()).width, 60) + 34, h = p.value ? 96 : 50;
     if (x - w / 2 < 16 || x + w / 2 > 1064 || y - h < S.y - 6 || y + 14 > S.y + S.h + 10) continue;

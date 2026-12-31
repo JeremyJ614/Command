@@ -5,7 +5,7 @@ import type { Selection } from "../places";
 
 export type Value = string | number | boolean | string[];
 export type Values = Record<string, Value>;
-type Base = { key: string; label: string; hint?: string; when?: (v: Values) => boolean };
+type Base = { key: string; label: string; hint?: string; /** Only means something in a video. */ motion?: boolean; /** Its name on a still page. */ pageLabel?: string; when?: (v: Values) => boolean };
 export type Choice = { value: string; label: string };
 export type Option = Base & (
   | { kind: "choice"; choices: Choice[]; value: string }
@@ -18,7 +18,7 @@ export type Option = Base & (
 export type Ask = { selection: Selection; style: StyleId; ratio: number; detail: boolean; colors?: Colors; values: Values };
 export type Progress = (label: string, p: number) => void;
 export type Film = { seconds: number; /** Plays up to `t` without drawing. */ seek(t: number): void; draw(g: CanvasRenderingContext2D, t: number): void; dispose(): void };
-export type Shot = { width: number; height: number; seconds: number; title: string; sub: string };
+export type Shot = { width: number; height: number; seconds: number; title: string; sub: string; /** A still page, not a video: the finished picture, composed to be read rather than watched. */ page?: boolean };
 export type Ready = {
   title: string;
   sub: string;

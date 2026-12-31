@@ -1,9 +1,9 @@
 /** Fall by the numbers, over a painted valley in full color: two designs from the season's own reports. */
-import { TEXT, ease, panel as glass, type Ctx } from "../broadcast";
+import { TEXT, ease, panel as glass } from "../broadcast";
 import { DAY, date, drift, leaf, loadFall, median, weeksOf, type Site } from "../fall";
 import { stepsOf } from "../maps/palettes";
 import { heading, ranks, type Rank } from "../maps/board";
-import { loadKit, plateFilm } from "../painted";
+import { loadKit, plateFilm, tile, type Tile } from "../painted";
 import { loadStates } from "../places";
 import { mapLayout } from "../stage";
 import { Layers, glow, lay, puff, ridge, roll, sky, sun, tree } from "../sky/art";
@@ -11,7 +11,6 @@ import { alpha, mix, rng, type HudCtx } from "../sky/kit";
 import { LOWER_48 } from "./spc";
 import type { Studio } from "./types";
 
-type Tile = { k: string; v: string; sub: string; color: string };
 const miles = (a: number, b: number, c: number, d: number) => {
   const r = Math.PI / 180, x = (d - b) * r * Math.cos(((a + c) / 2) * r), y = (c - a) * r;
   return Math.hypot(x, y) * 3959;
@@ -84,14 +83,14 @@ export const fallStats: Studio = {
             if (ask.values.look === "regions") {
               const half = (w - gap) / 2;
               bars(0, x, y, w, 220 * u, colors[1], "The color front", "TYPICAL FIRST COLOR", bands);
-              hills.forEach((tile, i) => stat(c, x + i * (half + gap), y + 220 * u + gap, half, 136 * u, t - 1.1 - i * 0.1, tile));
+              hills.forEach((it, i) => tile(c, x + i * (half + gap), y + 220 * u + gap, half, 136 * u, t - 1.1 - i * 0.1, it));
               const by = y + 356 * u + gap * 2, bh = 390 * u;
               bars(3, x, by, half, bh, colors[0], "Earliest states", "", early);
               bars(4, x + half + gap, by, half, bh, colors[2], "Most reported", "", kinds);
               return;
             }
             const tw = (w - gap * 2) / 3, th = 142 * u;
-            tiles.forEach((tile, i) => stat(c, x + (i % 3) * (tw + gap), y + Math.floor(i / 3) * (th + gap), tw, th, t - 0.8 - i * 0.1, tile));
+            tiles.forEach((it, i) => tile(c, x + (i % 3) * (tw + gap), y + Math.floor(i / 3) * (th + gap), tw, th, t - 0.8 - i * 0.1, it));
             const cy = y + (th + gap) * 2;
             block(3, x, cy, w, 250 * u, colors[1], "Reports each week", `SINCE ${date(start).toUpperCase()}`, (s) => {
               const g = c.g, px = x + 24 * u, pw = w - 48 * u, bw = pw / weeks.length, base = cy + 212 * u, tall = 150 * u;
@@ -121,32 +120,6 @@ export const fallStats: Studio = {
     };
   },
 };
-
-function stat(c: Ctx, x: number, y: number, w: number, h: number, t: number, o: Tile) {
-  const { g, u, font } = c, k = ease(t / 0.6);
-  if (k <= 0) return;
-  g.save();
-  g.globalAlpha = k;
-  g.translate(0, (1 - k) * 36 * u);
-  glass(c, x, y, w, h, o.color);
-  g.textAlign = "left";
-  g.textBaseline = "alphabetic";
-  g.font = `700 ${16 * u}px ${font.mono}`;
-  g.fillStyle = mix(o.color, "#ffffff", 0.25);
-  g.fillText(o.k.toUpperCase(), x + 20 * u, y + 32 * u);
-  // Whole numbers count up; dates and words just arrive.
-  const whole = /^[\d,]+$/.test(o.v) ? Number(o.v.replace(/,/g, "")) : null;
-  g.font = `800 ${58 * u}px ${font.display}`;
-  g.fillStyle = "#fff";
-  g.shadowColor = alpha(o.color, 0.8);
-  g.shadowBlur = 22 * u;
-  g.fillText(whole === null ? o.v : Math.round(whole * ease(t / 1.4)).toLocaleString("en-US"), x + 20 * u, y + 90 * u, w - 40 * u);
-  g.shadowBlur = 0;
-  g.font = `500 ${18 * u}px ${font.body}`;
-  g.fillStyle = alpha(TEXT, 0.8);
-  g.fillText(o.sub, x + 20 * u, y + 120 * u, w - 40 * u);
-  g.restore();
-}
 
 /** A valley at golden hour, its hillsides covered in turning trees; the nearer hills slide by faster. */
 function valley(h: HudCtx, L: Layers, colors: string[]) {

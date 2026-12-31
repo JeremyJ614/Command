@@ -117,7 +117,7 @@ async function draw(ask: Ask, progress: Progress, day: number, plan: Plan): Prom
 }
 
 const LOOK: Studio["options"] = [
-  { key: "fly", label: "Fly in to the risk area", kind: "toggle", value: true },
+  { key: "fly", label: "Fly in to the risk area", kind: "toggle", motion: true, value: true },
   { key: "lift", label: "Risk area height", kind: "range", min: 0, max: 2.5, step: 0.1, value: 1 },
   { key: "terrain", label: "Terrain height", kind: "range", min: 0, max: 2.5, step: 0.1, value: 1 },
 ];

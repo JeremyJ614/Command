@@ -10,6 +10,7 @@ Read `BUILD_STATUS.md` first. Private, single-user weather graphics studio. Next
 6. No end cards on any video or graphic, not even as an option.
 7. Sizes: 1080x1350 (Facebook feed, main) and 1080x1920 (Stories and Reels). Cards and boards never cover map data.
 8. Headers Bree Serif, other text Wittgenstein (app chrome). Branding on graphics matches the Weather Center (logo and website strip, bottom right).
-9. Never change the Weather or Jay repositories from this work.
+9. Only videos and posters are videos. Anything the owner's outline lists as a page is just a page: a still picture, no playback, no video button (owner, 2026-12-31). In the outline "(Video)" and "(poster)" mark the moving ones.
+10. Never change the Weather or Jay repositories from this work.
 
 Ship: commit, push to the session branch and `main`, then deploy (see BUILD_STATUS.md).

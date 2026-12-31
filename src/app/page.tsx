@@ -4,8 +4,8 @@ import { Clock } from "@/components/Clock";
 import s from "./home.module.css";
 
 const DOORS = [
-  { to: "/social-videos", title: "Social Videos", text: "Animated maps, 3D data and warning counters.", icon: "video", g: "92, 132, 236" },
-  { to: "/social-pages", title: "Social Pages", text: "Live boards, outlooks and posters.", icon: "pages", g: "169, 139, 255" },
+  { to: "/social-videos", title: "Social Videos", text: "Animated maps, 3D data and moving posters.", icon: "video", g: "92, 132, 236" },
+  { to: "/social-pages", title: "Social Pages", text: "Live boards and outlooks as pictures.", icon: "pages", g: "169, 139, 255" },
   { to: "/gallery", title: "Gallery", text: "Finished videos and your Morning Pack.", icon: "gallery", g: "96, 214, 160" },
   { to: "/editor", title: "Editor", text: "Tune any photo or video from your phone.", icon: "editor", g: "242, 199, 92" },
 ];

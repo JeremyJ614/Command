@@ -8,7 +8,7 @@
 5. Sections, reorder, rename, color controls, templates: DONE
 6. SPC Outlook, Severe Probability, Warnings Watches & Advisories, Warnings & Reports, Live Severe Weather: DONE
 7. Climate Outlooks (all CPC), US Drought Monitor, Power Outages, Fall Color playback, Fall Statistics (both designs), Daylight Tracker: DONE
-8. Daily Brief, astronomy, storm timing, imported posters
+8. Daily Brief, Storm Timing: DONE. Next: Astronomy (page), then posters Alert of the Hour, Storm Report Heat Grid, Snow Leaderboard, Hurricane Name Tracker (posters move, so they go in Social Videos)
 9. Imported videos
 10. Warning videos, counters, tornado tracks, three-day risk
 11. Rain, future radar, 3D snow, hail, rainfall and flood maps
@@ -19,6 +19,8 @@
 16-20. New videos   21-23. New pages   24. Posters   25-26. Editor: DONE   27. Android APK, limit meter, big screen, final sweep: DONE (sweep repeats after Phases 6-24)
 
 **Owner, 2026-12-31:** model raised; build every page and video now, world class. Push after every two finished, never stop between them, and give the owner the quality promise after every five.
+
+**Owner, 2026-12-31: pages are pages.** Only outline items marked "(Video)" or "(poster)" move. Everything else is a still in Social Pages: no playback, no length, no video button. The moving versions first made of those pages stay in Social Videos; new page items get a page only.
 
 ## Services
 - Vercel project `jays-wx-command` (team `jays20`). Not Git-linked: deploy with `vercel deploy --prod` using the owner's token.
@@ -33,6 +35,8 @@
 - One studio screen (`src/components/studio/Studio.tsx`) runs every item. An item is a `Studio` object in `src/studio/items/` (options, length, area, `gather` -> `film`), listed in `items/index.ts` and `src/lib/catalog.ts`. The render machine, templates and Morning Pack use the same object (`CloudSpec.item` + `values`).
 - 3D maps: `stage.ts` (map, ground, borders, layout) + `maps/scene.ts` (painted, raised layers) + `maps/film.ts` (camera, sweep, towns) + a panel such as `maps/ladder.ts`. Panels sit under the map stage, never on it.
 - Colors: `maps/palettes.ts`, editable in Settings through `src/studio/colors.ts`.
+
+- Pages and videos: `hub` in `catalog.ts` decides. The studio passes `page: true` to `film()`, which draws the finished picture (flatter, square camera, more towns). Mark video-only options `motion: true`. Each hub keeps its own saved set-up.
 
 ## Painted scenes (no map)
 `src/studio/painted.ts` (`plateFilm`, `placeOf`, `zoneOf`) plus `src/studio/sky/` (skies, clouds, storms, trees, sun, NASA moon; brought over from the Weather Center's own art). `area: "place"` items show only My places and city search; `mapless: true` hides the map picker.

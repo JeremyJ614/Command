@@ -133,7 +133,7 @@ export const climate: Studio = {
 export const drought: Studio = {
   area: LOWER_48,
   seconds,
-  options: [{ key: "fly", label: "Fly in to the worst drought", kind: "toggle", value: false }, ...LOOK],
+  options: [{ key: "fly", label: "Fly in to the worst drought", kind: "toggle", motion: true, value: false }, ...LOOK],
   async gather(ask, progress) {
     type Week = { features?: { properties: { DM: number; MapDate: number; ReleaseDate: number }; geometry: Geometry }[] };
     const loading = getJson<Week>("https://services5.arcgis.com/0OTVzJS4K09zlixn/arcgis/rest/services/USDM_current/FeatureServer/0/query?where=1%3D1&outFields=DM,MapDate,ReleaseDate&maxAllowableOffset=0.015&geometryPrecision=3&f=geojson", "The US Drought Monitor", 60);

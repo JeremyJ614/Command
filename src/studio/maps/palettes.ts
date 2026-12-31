@@ -21,6 +21,9 @@ export const PALETTES = {
   usdm: p("US Drought Monitor", ["Abnormally Dry", "#ffff00"], ["Moderate Drought", "#fcd37f"], ["Severe Drought", "#ffaa00"], ["Extreme Drought", "#e60000"], ["Exceptional Drought", "#730000"]),
   outage: p("Power outages", ["1 to 99 out", "#a67a1e"], ["100 to 999 out", "#e0a93a"], ["1,000 to 9,999 out", "#ff7a3d"], ["10,000 to 49,999 out", "#ff3b30"], ["50,000 or more out", "#ff4fa3"]),
   sun: p("Sun and twilight", ["Sunrise", "#f5c86b"], ["Sunset", "#ff7a3d"], ["Solar noon", "#fff3c4"], ["First light", "#7cc4ff"], ["Last light", "#9a8cff"], ["Dark sky", "#5b4bd6"]),
+  brief: p("Daily brief", ["Rain", "#4cc9f0"], ["High", "#ff7a3d"], ["Low", "#7cc4ff"], ["Wind", "#59e0c2"], ["Alerts and risk", "#ff5a63"], ["Sun", "#f5c86b"], ["Moon", "#cdd6ff"]),
+  timing: p("Storm timing risk", ["High", "#d946ef"], ["Moderate", "#ef4444"], ["Enhanced", "#f97316"], ["Slight", "#eab308"], ["Marginal", "#86efac"], ["None", "#4ade80"]),
+  timinghaz: p("Storm timing hazards", ["Tornado", "#ef4444"], ["Wind", "#22d3ee"], ["Hail", "#a855f7"]),
   fall: p("Fall color", ["Just turned", "#b6d94c"], ["A few weeks in", "#f0a030"], ["Six weeks or more", "#c4301c"]),
 };
 export type PaletteId = keyof typeof PALETTES;

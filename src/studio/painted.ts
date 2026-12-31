@@ -1,10 +1,10 @@
 /** The film for everything that isn't a map: a painted scene, the same title, source line and branding. */
 import { drawBrand, loadLogo } from "./brand";
-import { TEXT, alpha, broadcastFonts, ease, titleBlock, type Ctx, type Fonts } from "./broadcast";
+import { TEXT, alpha, broadcastFonts, ease, panel, titleBlock, type Ctx, type Fonts } from "./broadcast";
 import type { Film, Shot } from "./items/types";
 import { loadCities, type Selection, type Spot } from "./places";
 import { getJson } from "./fetch";
-import type { HudCtx } from "./sky/kit";
+import { mix, type HudCtx } from "./sky/kit";
 import type { Layout } from "./stage";
 
 export type Kit = { fonts: Fonts; logo: HTMLImageElement };
@@ -66,4 +66,33 @@ export async function zoneOf(spot: Spot) {
     if (r.properties.timeZone) return { tz: r.properties.timeZone, sure: true };
   } catch { /* the phone's own zone stands in, and the item says so */ }
   return { tz: Intl.DateTimeFormat().resolvedOptions().timeZone, sure: false };
+}
+
+/** One glass tile: a small name, a big value and a line under it. */
+export type Tile = { k: string; v: string; sub: string; color: string };
+export function tile(c: Ctx, x: number, y: number, w: number, h: number, t: number, o: Tile, size = 0) {
+  const { g, u, font } = c, k = ease(t / 0.6);
+  if (k <= 0) return;
+  const s = size || Math.min(58, (h / u) * 0.41);
+  g.save();
+  g.globalAlpha *= k;
+  g.translate(0, (1 - k) * 36 * u);
+  panel(c, x, y, w, h, o.color);
+  g.textAlign = "left";
+  g.textBaseline = "alphabetic";
+  g.font = `700 ${16 * u}px ${font.mono}`;
+  g.fillStyle = mix(o.color, "#ffffff", 0.25);
+  g.fillText(o.k.toUpperCase(), x + 20 * u, y + h * 0.235, w - 40 * u);
+  // Whole numbers count up; dates and words just arrive.
+  const whole = /^[\d,]+$/.test(o.v) ? Number(o.v.replace(/,/g, "")) : null;
+  g.font = `800 ${s * u}px ${font.display}`;
+  g.fillStyle = "#fff";
+  g.shadowColor = alpha(o.color, 0.8);
+  g.shadowBlur = 22 * u;
+  g.fillText(whole === null ? o.v : Math.round(whole * ease(t / 1.4)).toLocaleString("en-US"), x + 20 * u, y + h * 0.235 + s * 0.98 * u, w - 40 * u);
+  g.shadowBlur = 0;
+  g.font = `500 ${18 * u}px ${font.body}`;
+  g.fillStyle = alpha(TEXT, 0.8);
+  g.fillText(o.sub, x + 20 * u, y + h - 17 * u, w - 40 * u);
+  g.restore();
 }
