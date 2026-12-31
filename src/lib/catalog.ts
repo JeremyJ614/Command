@@ -38,6 +38,8 @@ export const ITEMS: Item[] = [
   { id: "heat-grid", hub: "videos", title: "Storm Report Heat Grid", blurb: "Moving poster: glass columns rise from the 3D map wherever tornado, hail and wind reports pile up.", href: "/social-videos/heat-grid", section: "Posters", tint: "255, 138, 31" },
   { id: "snow-board", hub: "videos", title: "Snow Leaderboard", blurb: "Moving poster: the snowiest cities as cores of real snow, building up day by day beside a yardstick.", href: "/social-videos/snow-board", section: "Posters", tint: "157, 185, 230" },
   { id: "hurricane-names", hub: "videos", title: "Hurricane Name Tracker", blurb: "Moving poster: the season's names light up in front of a turning hurricane, each drawing its storm's real path.", href: "/social-videos/hurricane-names", section: "Posters", tint: "255, 82, 217" },
+  { id: "earth-day", hub: "videos", title: "Earth in 24 Hours", blurb: "The whole planet through one real day: live cloud, sunrise and sunset, city lights and every storm's lightning.", href: "/social-videos/earth-day", section: "Earth from space", tint: "95, 168, 255" },
+  { id: "jet-globe", hub: "videos", title: "Jet Stream Globe", blurb: "The planet's rivers of wind lifted off a turning globe, streaming in their real directions and speeds.", href: "/social-videos/jet-globe", section: "Earth from space", tint: "61, 240, 194" },
   { id: "wind-3d", hub: "videos", title: "3D Wind Gusts", blurb: "Forecast gusts over 3D terrain with streaming wind, pressure centres and city values.", href: "/social-videos/wind-3d", section: "Forecast", tint: "92, 132, 236" },
 ];
 export const itemsIn = (hub: HubId) => ITEMS.filter((x) => x.hub === hub);

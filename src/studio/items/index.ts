@@ -17,6 +17,8 @@ const LOAD: Record<string, () => Promise<Studio>> = {
   "heat-grid": () => import("./heatgrid").then((m) => m.heatGrid),
   "snow-board": () => import("./snowboard").then((m) => m.snowBoard),
   "hurricane-names": () => import("./names").then((m) => m.names),
+  "earth-day": () => import("./earthday").then((m) => m.earthDay),
+  "jet-globe": () => import("./jetglobe").then((m) => m.jetGlobe),
   astronomy: () => import("./astronomy").then((m) => m.astronomy),
   brief: () => import("./brief").then((m) => m.brief),
   timing: () => import("./timing").then((m) => m.timing),

@@ -27,6 +27,8 @@ export const PALETTES = {
   radar: p("Radar", ["Light rain", "#2f7fd6"], ["Steady rain", "#19c7a4"], ["Moderate rain", "#27d04b"], ["Heavy rain", "#ffe14a"], ["Very heavy rain", "#ff8a1f"], ["Intense rain, hail", "#f0243a"], ["Large hail likely", "#ff63f0"]),
   snowcore: p("Snow leaderboard", ["Snow", "#f1f7ff"], ["Shade in the snow", "#9db9e6"], ["Above normal", "#7ce0ff"], ["Below normal", "#ffab6b"]),
   hurricane: p("Hurricane strength", ["Depression", "#7fb2e8"], ["Tropical storm", "#35d0f0"], ["Category 1", "#ffe066"], ["Category 2", "#ffb03b"], ["Category 3", "#ff7a2f"], ["Category 4", "#ff3b4e"], ["Category 5", "#ff52d9"]),
+  jet: p("Wind around the world", ["Light", "#2b5fd9"], ["Breezy", "#2fb4ff"], ["Strong", "#3df0c2"], ["Fast", "#ffd84a"], ["Fastest", "#ff4fa0"]),
+  earthday: p("Earth in 24 Hours", ["Lightning", "#8fd0ff"]),
   fall: p("Fall color", ["Just turned", "#b6d94c"], ["A few weeks in", "#f0a030"], ["Six weeks or more", "#c4301c"]),
 };
 export type PaletteId = keyof typeof PALETTES;
