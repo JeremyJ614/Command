@@ -1,0 +1,31 @@
+/* Controls in the glowing-components style, recolored for the royal theme. */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 40px; padding: 8px 15px; border-radius: 100px; border: 1px solid var(--line); background: #0d1030; cursor: pointer; transition: transform 0.18s var(--spring), border-color 0.2s; font-size: 15px; }
+.chip:active { transform: scale(0.94); }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: linear-gradient(180deg, #3a3170, #1d1a48); box-shadow: 0 0 16px -2px rgba(242, 199, 92, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16); color: #fff4cf; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: #0a0c26; border: 1px solid var(--line); }
+.seg button { min-height: 42px; border-radius: 12px; cursor: pointer; font-size: 14.5px; line-height: 1.2; padding: 6px 4px; }
+.seg button[aria-pressed="true"] { background: linear-gradient(180deg, #ffe39a, #d29a2f); color: #1b1436; box-shadow: 0 4px 18px -6px rgba(242, 199, 92, 0.9); font-weight: 700; }
+.checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border-radius: 12px; background: rgba(9, 11, 34, 0.7); border: 1px solid transparent; font-size: 15px; }
+.check:has(input:checked) { border-color: rgba(242, 199, 92, 0.55); }
+.check input { appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border-radius: 6px; border: 1.5px solid var(--violet); display: grid; place-content: center; }
+.check input:checked { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.check input:checked::after { content: ""; width: 5px; height: 10px; border: solid #1b1436; border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+.label { font: 400 17px var(--head); margin: 0 0 8px; }
+.group { display: grid; gap: 10px; }
+.range { width: 100%; accent-color: var(--accent); height: 32px; }
+.text { width: 100%; min-height: 46px; border-radius: 14px; border: 1px solid var(--line); background: #0a0c26; padding: 8px 14px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > * { flex: 1 1 140px; }
+
+.stage { position: sticky; top: 0; z-index: 2; display: grid; justify-items: center; gap: 8px; padding: 8px 0 6px; background: linear-gradient(var(--bg) 85%, transparent); }
+.frame { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid rgba(242, 199, 92, 0.45); box-shadow: 0 0 40px -10px rgba(108, 155, 255, 0.6); background: #070920; }
+.frame canvas, .frame video { display: block; width: 100%; height: 100%; }
+.busy { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; background: rgba(6, 8, 26, 0.82); }
+.spinner { width: 46px; height: 46px; transform: rotate(45deg); border-radius: 10px; border: 2px solid var(--accent); box-shadow: 0 0 22px var(--accent); animation: turn 1.3s var(--ease) infinite; }
+@keyframes turn { to { transform: rotate(405deg); } }
+.bar { width: 220px; height: 8px; border-radius: 8px; overflow: hidden; background: #1c2050; }
+.bar i { display: block; height: 100%; transform-origin: left; background: linear-gradient(90deg, var(--sapphire), var(--accent)); }
+.scrub { display: flex; align-items: center; gap: 10px; width: 100%; }
+.scrub button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(242, 199, 92, 0.6); cursor: pointer; }

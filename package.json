@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"tests/*.test.ts\""
+    "test": "node --test \"tests/*.test.ts\"",
+    "predev": "node scripts/vendor-maplibre.mjs",
+    "prebuild": "node scripts/vendor-maplibre.mjs"
   },
   "dependencies": {
     "mapbox-gl": "^3.37.1",
@@ -23,6 +25,10 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "typescript": "5.9"
+    "all-the-cities": "^3.1.0",
+    "topojson-client": "^3.1.0",
+    "typescript": "5.9",
+    "us-atlas": "^3.0.1",
+    "world-atlas": "^2.0.2"
   }
 }

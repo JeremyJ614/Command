@@ -2,8 +2,8 @@
 
 ## Phases
 1. Foundation and go-live: DONE (theme, fonts, branding, icon, Storm Diamonds menu, PIN lock, PWA)
-2. Map and studio engine (9 maps + 3D terrain, Mapbox capped at 10,000/month then MapLibre, location checkboxes, both sizes, on-phone export)
-3. First new screen: 3D wind video. STOP for the owner's review.
+2. Map and studio engine: DONE (9 maps + 3D terrain, Mapbox capped at 10,000/month then MapLibre, location checkboxes, both sizes, on-phone export)
+3. First new screen: 3D wind video: DONE (broadcast look from the Weather Center, `src/studio/broadcast.ts`: reuse it for every video and graphic)
 4. Background rendering (Modal, GitHub), alerts, gallery, Morning Pack
 5. Sections, reorder, rename, color controls, templates
 6. SPC outlooks, severe probability, warnings and reports, live severe page
@@ -25,11 +25,16 @@
 
 ## Free-limit ledger
 - Functions: `/api/unlock` only (runs once per device). Every page is static; the lock is a routing rule.
-- Stored: brand images and icons (~1 MB). Database: PIN tries, kept one day.
+- Stored: brand images and icons (~1 MB), map outlines and city list (`public/geo`). Database: PIN tries, kept one day.
+- Wind data: GitHub Action `wind.yml` 4 times a day (free, public repo) replaces the orphan `data` branch; the phone reads it from raw.githubusercontent.com, never through Vercel.
+- Video rendering and map drawing happen on the phone; no Vercel CPU.
 - Dependencies for the map and export engine: mapbox-gl, maplibre-gl, mediabunny (browser only).
 
 ## Commands
 `npm run typecheck` · `npm run build` · `npm run dev`
 
 ## Bug log
+- Wind film: the owner rejected the first frame design; rebuilt in the Weather Center's style.
+- Needle-like peaks in the Rockies: elevation is smoothed before meshing.
+- One Mapbox account answers 429 for satellite imagery: the plate falls back to MapLibre by itself.
 - Logo cut-out kept a black square; menu button had a grey box. Fixed before first release.
