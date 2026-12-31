@@ -161,16 +161,50 @@ def build(name, template, run, hours, bbox, step, out):
     (folder / "meta.json").write_text(json.dumps(meta, separators=(",", ":")))
 
 
+AIR = {
+    "refc": ":REFC:entire atmosphere", "t850": ":TMP:850 mb:", "rh700": ":RH:700 mb:",
+    "absv500": ":ABSV:500 mb:", "u250": ":UGRD:250 mb:", "v250": ":VGRD:250 mb:",
+}
+
+
+def build_air(run, hours, out):
+    """Five heights of the air over the country. Each hour is two small PNGs:
+    a = radar dBZ x 3, 850 mb temperature (C + 50) x 2.5, 700 mb humidity x 2.5;
+    b = 500 mb spin (1e-5/s) x 5, 250 mb wind u and v (m/s + 128)."""
+    lon1, lat1 = np.arange(-130, -59.9, 0.25), np.arange(55, 19.9, -0.25)
+    lons, lats = np.meshgrid(lon1, lat1)
+    folder = out / "air"
+    folder.mkdir(parents=True, exist_ok=True)
+    sample, frames = None, []
+    for f in hours:
+        url = GFS.format(d=run, f=f)
+        lines = get(url + ".idx").decode().splitlines()
+        starts, m = [int(x.split(":")[1]) for x in lines], {}
+        for name, key in AIR.items():
+            i = next(i for i, x in enumerate(lines) if key in x)
+            msg = pygrib.fromstring(get(url, f"{starts[i]}-{starts[i + 1] - 1 if i + 1 < len(starts) else ''}"))
+            sample = sample or Sampler(msg, lats, lons)
+            m[name] = sample(msg)
+        pack = lambda *c: np.round(np.clip(np.dstack(c), 0, 255)).astype(np.uint8)
+        Image.fromarray(pack(m["refc"] * 3, (m["t850"] - 273.15 + 50) * 2.5, m["rh700"] * 2.5), "RGB").save(folder / f"a{f:03d}.png", optimize=True)
+        Image.fromarray(pack(m["absv500"] * 5e5, m["u250"] + 128, m["v250"] + 128), "RGB").save(folder / f"b{f:03d}.png", optimize=True)
+        frames.append({"f": f, "valid": (run + timedelta(hours=f)).strftime("%Y-%m-%dT%H:00:00Z")})
+        print("air", f, flush=True)
+    (folder / "meta.json").write_text(json.dumps({"run": run.strftime("%Y-%m-%dT%H:00:00Z"), "bbox": [-130, 20, -60, 55], "cols": len(lon1), "rows": len(lat1), "frames": frames}, separators=(",", ":")))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="site/wind", type=Path)
-    ap.add_argument("--only", choices=["hrrr", "gfs"])
+    ap.add_argument("--only", choices=["hrrr", "gfs", "air"])
     a = ap.parse_args()
     hrrr_hours = list(range(0, 19)) + list(range(21, 49, 3))
-    if a.only != "gfs":
+    if a.only in (None, "hrrr"):
         build("hrrr", HRRR, latest(HRRR, {0, 6, 12, 18}, 48), hrrr_hours, (-128, 21, -65, 52), 0.06, a.out)
-    if a.only != "hrrr":
+    if a.only in (None, "gfs"):
         build("gfs", GFS, latest(GFS, {0, 6, 12, 18}, 120), range(0, 121, 3), (-170, 12, -50, 62), 0.25, a.out)
+    if a.only in (None, "air"):
+        build_air(latest(GFS, {0, 6, 12, 18}, 72), (6, 12, 18, 24, 36, 48, 60, 72), a.out)
 
 
 if __name__ == "__main__":
