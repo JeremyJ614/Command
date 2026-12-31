@@ -35,6 +35,7 @@
 - Colors: `maps/palettes.ts`, editable in Settings through `src/studio/colors.ts`.
 
 ## Free-limit ledger
+- CPC outlooks (NWS map service, about 650 KB, kept 30 minutes) and the Drought Monitor (NDMC's ArcGIS layer, 200 KB, kept an hour): read by the phone.
 - Live alerts: `api.weather.gov` active list (160 KB) decides what is in effect; NWS map service lends county shapes; storm reports from `iem.weather.im`. All read by the phone, kept 1 to 3 minutes.
 - SPC and NWS outlooks: read by the phone straight from spc.noaa.gov and mapservices.weather.noaa.gov (both allow it), kept 5 minutes. Nothing through Vercel.
 - Functions: `/api/unlock` only (runs once per device). Every page is static; the lock is a routing rule.
@@ -68,3 +69,5 @@
 - The NWS alert map service answers "no features" for a moment every time it reloads, which drew "0 warnings" on a day with 100. Counts now come only from the official list, and missing shapes mean retry, then an error, never "all clear".
 - `expiration` in the map service is not the end of an alert: filtering on it dropped 15 active ones. Removed.
 - Storm reports: mesonet.agron.iastate.edu redirects without CORS headers, so browsers block it. Use `iem.weather.im` directly.
+- Drought shares were a point low: coast cells were counted all or nothing. `shareOf` counts partial coverage and now matches NDMC's official figures for the Lower 48.
+- Panels named states outside the chosen area: `statesIn` keeps to the selection.

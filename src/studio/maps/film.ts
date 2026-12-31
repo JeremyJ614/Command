@@ -9,6 +9,7 @@ import { toBox } from "../geo";
 import type { Film } from "../items/types";
 import type { Rect } from "../scene3d";
 import type { Stage } from "../stage";
+import { flags, type Flag } from "./board";
 import type { DrapeScene, DrapeView } from "./scene";
 
 export type Place = { name: string; u: number; v: number; color: string; value?: string; /** Bigger towns and higher levels first. */ rank: number };
@@ -23,6 +24,8 @@ export type MapFilm = {
   close?: Rect | null;
   /** Which painted moment shows at `t` (0 for a single one). */
   frame?: (t: number) => number;
+  /** Values standing over the map; towns keep clear of them. */
+  flags?: Flag[];
   panel: (c: Ctx, box: { x: number; y: number; w: number; h: number }, t: number) => void;
   over?: (c: Ctx, t: number, at: (u: number, v: number) => [number, number]) => void;
 };
@@ -50,6 +53,13 @@ export function mapFilm(o: MapFilm): Film {
   const measure = document.createElement("canvas").getContext("2d")!;
   measure.font = `700 19px ${font.mono}`;
   const taken: number[][] = [], S = L.stage;
+  for (const f of o.flags ?? []) {
+    const [px, py] = scene.project(f.u, f.v), size = f.size ?? 52;
+    measure.font = `800 ${size}px ${font.display}`;
+    const w = Math.max(measure.measureText(f.value).width, f.words.length * 12) + 20;
+    taken.push([px / k - w / 2, py / k - 106 - size, w, size + 122]);
+  }
+  measure.font = `700 19px ${font.mono}`;
   for (const p of [...o.places].sort((a, b) => b.rank - a.rank)) {
     if (chosen.length >= (o.labels ?? 9)) break;
     const [px, py] = scene.project(p.u, p.v), x = px / k, y = py / k;
@@ -96,6 +106,7 @@ export function mapFilm(o: MapFilm): Film {
       g.drawImage((veil ??= shade(W, H, S.y, L.panel)), 0, 0);
       o.over?.(c, t, (u, v) => scene.project(u, v));
       towns(c, t);
+      if (o.flags) flags(c, t, o.flags, (u, v) => scene.project(u, v), SWEEP.to + (o.close ? 1.7 : 0));
       titleBlock(c, L.title * k, t, { kick: o.kick, title: o.title, sub: o.sub, width: W });
       const a = ease((t - 0.5) / 0.8);
       g.save();

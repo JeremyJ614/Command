@@ -8,6 +8,8 @@ export const ITEMS: Item[] = [
   { id: "severe-live", hub: "pages", title: "Live Severe Weather", blurb: "Today's SPC outlook with warnings, watches, discussions and reports. Turn each one on or off.", href: "/social-pages/severe-live", section: "Severe weather", tint: "232, 139, 255" },
   { id: "alerts", hub: "pages", title: "Warnings, Watches & Advisories", blurb: "Every land alert in effect, raised by urgency, with live counts.", href: "/social-pages/alerts", section: "Severe weather", tint: "255, 166, 64" },
   { id: "warnings-reports", hub: "pages", title: "Warnings & Reports", blurb: "Warnings in effect with storm reports landing in the order they happened.", href: "/social-pages/warnings-reports", section: "Severe weather", tint: "192, 132, 252" },
+  { id: "climate", hub: "pages", title: "Climate Outlooks", blurb: "CPC temperature, precipitation and drought outlooks, from 6 days to over a year out.", href: "/social-pages/climate", section: "Climate and hazards", tint: "255, 135, 135" },
+  { id: "drought", hub: "pages", title: "US Drought Monitor", blurb: "This week's drought map with the share of any state or region in each level.", href: "/social-pages/drought", section: "Climate and hazards", tint: "255, 170, 0" },
   { id: "wind-3d", hub: "videos", title: "3D Wind Gusts", blurb: "Forecast gusts over 3D terrain with streaming wind, pressure centres and city values.", href: "/social-videos/wind-3d", section: "Forecast", tint: "92, 132, 236" },
 ];
 export const itemsIn = (hub: HubId) => ITEMS.filter((x) => x.hub === hub);

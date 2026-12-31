@@ -1,9 +1,10 @@
 /** The counting tiles and the report feed under the live maps. */
-import { GOLD, TEXT, alpha, ease, panel, type Ctx } from "../broadcast";
+import { GOLD, TEXT, alpha, ease, halo, panel, type Ctx } from "../broadcast";
 import { vivid } from "./areas";
 
 type Spot = { x: number; y: number; w: number; h: number };
-export type Tile = { label: string; count: number; color: string };
+export type Tile = { label: string; count: number; color: string; /** Written after the number, such as %. */ unit?: string };
+export type Fact = { tag: string; color: string; text: string };
 
 export function heading(c: Ctx, b: Spot, left: string, right = "") {
   const { g, u, font } = c;
@@ -20,6 +21,69 @@ export function heading(c: Ctx, b: Spot, left: string, right = "") {
   g.fillStyle = alpha(TEXT, 0.72);
   g.fillText(right, b.x + b.w - 24 * u, b.y + 33 * u);
   g.restore();
+}
+
+/** Plain-word lines under a panel's scale, one after another. */
+export function facts(c: Ctx, x: number, y: number, w: number, t: number, lines: Fact[]) {
+  const { g, u, font } = c;
+  g.save();
+  g.textAlign = "left";
+  g.textBaseline = "alphabetic";
+  lines.forEach((l, i) => {
+    g.save();
+    g.globalAlpha *= ease((t - i * 0.2) / 0.6);
+    g.font = `800 ${23 * u}px ${font.display}`;
+    g.fillStyle = l.color;
+    const ly = y + i * 29 * u, tag = l.tag.toUpperCase();
+    if (tag) g.fillText(tag, x, ly);
+    const off = tag ? g.measureText(tag).width + 14 * u : 0, room = w - off, parts = l.text.split(", ");
+    g.font = `500 ${20 * u}px ${font.body}`;
+    g.fillStyle = TEXT;
+    let text = l.text;
+    // Too many states for the line: name the most covered and count the rest.
+    for (let keep = parts.length - 1; keep > 0 && g.measureText(text).width > room; keep--) text = `${parts.slice(0, keep).join(", ")} and ${parts.length - keep} more`;
+    g.fillText(text, x + off, ly, room);
+    g.restore();
+  });
+  g.restore();
+}
+
+export type Flag = { u: number; v: number; value: string; words: string; color: string; size?: number };
+/** A value standing over its spot on a thread of light: no box, so the map under it stays in view. */
+export function flags(c: Ctx, t: number, list: Flag[], at: (u: number, v: number) => [number, number], from: number) {
+  const { g, u, font } = c;
+  list.forEach((f, i) => {
+    const k = ease((t - from - i * 0.35) / 0.7);
+    if (k <= 0) return;
+    const [x, y] = at(f.u, f.v), top = y - 74 * u * k, glow = vivid(f.color, 0.55);
+    g.save();
+    g.globalAlpha = k;
+    const thread = g.createLinearGradient(0, y, 0, top);
+    thread.addColorStop(0, "#fff");
+    thread.addColorStop(1, alpha(glow, 0.15));
+    g.strokeStyle = thread;
+    g.lineWidth = 2.4 * u;
+    g.shadowColor = glow;
+    g.shadowBlur = 12 * u;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x, top);
+    g.stroke();
+    g.fillStyle = "#fff";
+    g.beginPath();
+    g.ellipse(x, y, 7 * u, 4 * u, 0, 0, Math.PI * 2);
+    g.fill();
+    const ring = (t * 0.6 + i * 0.3) % 1;
+    g.globalAlpha = k * (1 - ring);
+    g.beginPath();
+    g.ellipse(x, y, (8 + ring * 34) * u, (4.5 + ring * 19) * u, 0, 0, Math.PI * 2);
+    g.stroke();
+    g.shadowBlur = 0;
+    g.globalAlpha = k;
+    halo(c, f.words.toUpperCase(), x, top - 8 * u, { font: `700 ${18 * u}px ${font.mono}`, color: TEXT, width: 5 });
+    halo(c, f.value, x, top - 30 * u, { font: `800 ${(f.size ?? 52) * u}px ${font.display}`, color: "#fff", glow, width: 8 });
+    g.restore();
+  });
 }
 
 /** Each kind as a lit tile whose number counts up. */
@@ -46,9 +110,9 @@ export function tiles(c: Ctx, b: Spot, t: number, list: Tile[], cols: number, ro
     g.roundRect(x + 10 * u, y + 11 * u, 7 * u, h - 22 * u, 3.5 * u);
     g.fill();
     g.shadowBlur = 0;
-    const size = Math.min(44, (h / u) * 0.62), n = String(Math.round(one.count * ease((t - 1 - i * 0.08) / 1.2)));
+    const size = Math.min(44, (h / u) * 0.62), full = Math.round(one.count).toLocaleString("en-US") + (one.unit ?? ""), n = Math.round(one.count * ease((t - 1 - i * 0.08) / 1.2)).toLocaleString("en-US") + (one.unit ?? "");
     g.font = `800 ${size * u}px ${font.display}`;
-    const nw = Math.max(g.measureText(String(one.count)).width, 26 * u);
+    const nw = Math.max(g.measureText(full).width, 26 * u);
     g.textBaseline = "alphabetic";
     g.textAlign = "right";
     g.fillStyle = "#fff";

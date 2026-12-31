@@ -1,7 +1,7 @@
 /** Turns outlook and alert polygons into painted, raised layers, and answers what they cover. */
 import type { Line } from "../scene3d";
 import { dissolve } from "./dissolve";
-import { toBox } from "../geo";
+import { latAt, toBox } from "../geo";
 import { tracePath, type Stage } from "../stage";
 import type { Edge, Frame } from "./scene";
 
@@ -117,7 +117,37 @@ function stateGrid(stage: Stage) {
 export function statesIn(stage: Stage, grid: Int8Array, level: number) {
   const own = stateGrid(stage), hit = new Map<number, number>();
   for (let i = 0; i < grid.length; i++) if (own[i] && grid[i] >= level) hit.set(own[i], (hit.get(own[i]) ?? 0) + 1);
-  return [...hit].filter(([, n]) => n >= 5).sort((a, b) => b[1] - a[1]).map(([i]) => stage.states[i - 1].name);
+  const { selection } = stage;
+  return [...hit].filter(([i, n]) => n >= 5 && (selection.kind !== "states" || selection.states.includes(stage.states[i - 1].id))).sort((a, b) => b[1] - a[1]).map(([i]) => stage.states[i - 1].name);
+}
+/** How much of the chosen area one layer covers, 0..1, counting partly covered cells and undoing the projection's stretch. */
+export function shareOf(stage: Stage, area: Area) {
+  const { cols, rows, box, mask } = stage, g = new OffscreenCanvas(cols, rows).getContext("2d", { willReadFrequently: true })!;
+  g.fill(outline(stage, area, cols, rows), "evenodd");
+  const px = g.getImageData(0, 0, cols, rows).data;
+  let all = 0, hit = 0;
+  for (let j = 0; j < rows; j++) {
+    const w = Math.cos((latAt(box.y0 + ((j + 0.5) / rows) * (box.y1 - box.y0)) * Math.PI) / 180) ** 2;
+    for (let i = 0; i < cols; i++) {
+      const k = j * cols + i;
+      all += w * mask[k];
+      hit += w * Math.min(mask[k], px[k * 4 + 3]);
+    }
+  }
+  return all ? hit / all : 0;
+}
+/** The middle of the biggest patch at one level inside the chosen area, for a flag. */
+export function heartOf(stage: Stage, grid: Int8Array, level: number): [number, number] | null {
+  const { cols, rows, mask } = stage, depth = new Uint16Array(cols * rows);
+  let best = 0, at = -1;
+  // Distance to the patch's edge, from two passes; the deepest cell is its heart.
+  for (let k = 0; k < depth.length; k++) if (grid[k] === level && mask[k] > 127) depth[k] = 1 + Math.min(k >= cols ? depth[k - cols] : 0, k % cols ? depth[k - 1] : 0);
+  for (let k = depth.length - 1; k >= 0; k--) {
+    if (!depth[k]) continue;
+    depth[k] = Math.min(depth[k], 1 + Math.min(k + cols < depth.length ? depth[k + cols] : 0, (k + 1) % cols ? depth[k + 1] : 0));
+    if (depth[k] > best) { best = depth[k]; at = k; }
+  }
+  return at < 0 ? null : [((at % cols) + 0.5) / cols, (Math.floor(at / cols) + 0.5) / rows];
 }
 export const levelAt = (stage: Stage, grid: Int8Array, u: number, v: number) =>
   u < 0 || v < 0 || u >= 1 || v >= 1 ? -1 : grid[Math.floor(v * stage.rows) * stage.cols + Math.floor(u * stage.cols)];

@@ -1,9 +1,10 @@
 /** The threat ladder under an outlook map: every level as a step, the ones on the map lit, the highest crowned. */
 import { GOLD, TEXT, alpha, clamp, ease, panel, type Ctx } from "../broadcast";
 import { vivid } from "./areas";
+import { facts, type Fact } from "./board";
 
 export type Step = { label: string; color: string };
-export type Ladder = { head: string; right: string; steps: Step[]; on: Set<number>; top: number; lines: { tag: string; color: string; text: string }[] };
+export type Ladder = { head: string; right: string; steps: Step[]; on: Set<number>; top: number; lines: Fact[] };
 
 function wrap(g: CanvasRenderingContext2D, text: string, w: number) {
   const out: string[] = [];
@@ -80,23 +81,6 @@ export function ladder(c: Ctx, b: { x: number; y: number; w: number; h: number }
     g.restore();
   });
 
-  g.textAlign = "left";
-  o.lines.forEach((l, i) => {
-    const k = ease((t - 2.6 - i * 0.2) / 0.6), ly = y + h + (32 + i * 29) * u;
-    g.save();
-    g.globalAlpha *= k;
-    g.font = `800 ${23 * u}px ${font.display}`;
-    g.fillStyle = l.color;
-    if (l.tag) g.fillText(l.tag.toUpperCase(), b.x + pad, ly);
-    const w = l.tag ? g.measureText(l.tag.toUpperCase()).width + 14 * u : 0;
-    g.font = `500 ${20 * u}px ${font.body}`;
-    g.fillStyle = TEXT;
-    let text = l.text;
-    const room = b.w - pad * 2 - w, parts = text.split(", ");
-    // Too many states for the line: name the most covered and count the rest.
-    for (let keep = parts.length - 1; keep > 0 && g.measureText(text).width > room; keep--) text = `${parts.slice(0, keep).join(", ")} and ${parts.length - keep} more`;
-    g.fillText(text, b.x + pad + w, ly, room);
-    g.restore();
-  });
+  facts(c, b.x + pad, y + h + 32 * u, b.w - pad * 2, t - 2.6, o.lines);
   g.restore();
 }

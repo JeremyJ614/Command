@@ -12,6 +12,13 @@ export const PALETTES = {
   wind: p("Wind likelihood", ["Level 1", "#fff2c8"], ["Level 2 · High Winds Possible", "#f0cb62"], ["Level 3", "#c99b2c"], ["Level 4", "#8f6418"], ["Level 5 · Severe Wind Certain", "#4e380d"]),
   windi: p("Wind intensity", ["Wind risk area", "#ffc5a1"], ["Intensity 1", "#ff9169"], ["Intensity 2", "#ff6f61"], ["Intensity 3 · Extreme gusts possible", "#ad2600"]),
   sevprob: p("Severe probability", ["Very Slim Chance", "#a4b9da"], ["Slight Possibility", "#56c6a9"], ["Likely", "#d8ae47"], ["Near Guaranteed", "#ff6f61"], ["Destructive Storms Guaranteed", "#c43362"]),
+  warm: p("Warmer than normal", ["33%", "#ffd8a8"], ["40%", "#ffa94d"], ["50%", "#ff8787"], ["60%", "#fa5252"], ["70%", "#e03131"], ["80%", "#c92a2a"], ["90%", "#8b1a1a"]),
+  cold: p("Colder than normal", ["33%", "#a5d8ff"], ["40%", "#74c0fc"], ["50%", "#4dabf7"], ["60%", "#339af0"], ["70%", "#1c7ed6"], ["80%", "#1864ab"], ["90%", "#0b3d78"]),
+  wet: p("Wetter than normal", ["33%", "#b2f2bb"], ["40%", "#8ce99a"], ["50%", "#51cf66"], ["60%", "#37b24d"], ["70%", "#2b8a3e"], ["80%", "#1f6f30"], ["90%", "#124d21"]),
+  dry: p("Drier than normal", ["33%", "#ffe8cc"], ["40%", "#f4c58a"], ["50%", "#e0a35e"], ["60%", "#c98a46"], ["70%", "#a86b2d"], ["80%", "#82511f"], ["90%", "#5c3815"]),
+  even: p("Near normal", ["Near normal", "#adb5bd"]),
+  doutlook: p("Drought outlook", ["Drought persists", "#a0782c"], ["Drought improves", "#e3d3b0"], ["Drought ends", "#9bc26b"], ["Drought develops", "#ffd43b"]),
+  usdm: p("US Drought Monitor", ["Abnormally Dry", "#ffff00"], ["Moderate Drought", "#fcd37f"], ["Severe Drought", "#ffaa00"], ["Extreme Drought", "#e60000"], ["Exceptional Drought", "#730000"]),
 };
 export type PaletteId = keyof typeof PALETTES;
 /** The wind map already uses "wind.N", so outlook colors have their own prefix. */
