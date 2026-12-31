@@ -198,6 +198,9 @@ export class DrapeScene extends Scene3D<DrapeInput> {
     this.held[slot] = i;
   }
 
+  /** The first frame was repainted in place: send it to the card again. */
+  refresh() { this.held[0] = -1; }
+
   private use(p: WebGLProgram, mix: number) {
     const gl = this.gl, at = (n: string) => gl.getUniformLocation(p, n), v = this.view;
     gl.useProgram(p);

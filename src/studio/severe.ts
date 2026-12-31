@@ -30,7 +30,7 @@ export const GROUPS: { value: Group; label: string }[] = [{ value: "warnings", l
 export const EVENTS = (Object.keys(KINDS) as Group[]).flatMap((group) => KINDS[group].map(([event, color, rank], i) => ({ event, color, rank, group, key: `al${group.slice(0, 4)}.${i}` })));
 const KNOWN = new Map(EVENTS.map((e) => [e.event, e]));
 
-export type Alert = { states: string[]; polygons: Line[][] };
+export type Alert = { id: string; states: string[]; polygons: Line[][] };
 export type AlertType = { event: string; group: Group; color: string; rank: number; count: number; alerts: Alert[] };
 export type Alerts = { types: AlertType[]; filed: number };
 
@@ -67,7 +67,7 @@ export async function loadAlerts(groups: Group[], colors?: Colors): Promise<Aler
       listed++;
       if (polygons.length) drawn++;
       const type = types.get(known.event) ?? { event: known.event, group: known.group, color: pick(colors, known.key, known.color), rank: known.rank, count: 0, alerts: [] };
-      type.alerts.push({ states: [...new Set((p.geocode?.UGC ?? []).map((u) => u.slice(0, 2)))], polygons });
+      type.alerts.push({ id: p.id, states: [...new Set((p.geocode?.UGC ?? []).map((u) => u.slice(0, 2)))], polygons });
       type.count++;
       types.set(known.event, type);
     }

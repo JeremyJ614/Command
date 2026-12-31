@@ -18,7 +18,8 @@ export function Options({ options, values, onChange }: { options: Option[]; valu
             {o.kind === "choice" && !o.load && (o.choices.length <= 4
               ? <div className={s.seg}>{o.choices.map((c) => <button key={c.value} type="button" aria-pressed={v === c.value} onClick={() => set(o.key, c.value)}>{c.label}</button>)}</div>
               : <div className={s.chips}>{o.choices.map((c) => <button key={c.value} type="button" className={s.chip} aria-pressed={v === c.value} onClick={() => set(o.key, c.value)}>{c.label}</button>)}</div>)}
-            {o.kind === "many" && (
+            {o.kind === "many" && o.load && <Ticked load={o.load} value={v as string[]} onPick={(x) => set(o.key, x)} />}
+            {o.kind === "many" && !o.load && (
               <div className={s.checks}>
                 {o.choices.map((c) => {
                   const on = (v as string[]).includes(c.value);
@@ -37,14 +38,32 @@ export function Options({ options, values, onChange }: { options: Option[]; valu
   );
 }
 
-/** Choices that live somewhere else, such as the saved chases. */
-function Listed({ first, load, value, onPick }: { first: Choice[]; load: () => Promise<Choice[]>; value: string; onPick: (v: string) => void }) {
+function useList(load: () => Promise<Choice[]>) {
   const [more, setMore] = useState<Choice[] | null>(null), [bad, setBad] = useState(false);
   useEffect(() => {
     let live = true;
     load().then((x) => { if (live) setMore(x); }).catch(() => { if (live) setBad(true); });
     return () => { live = false; };
   }, [load]);
+  return { more, bad };
+}
+/** A live list to tick any number of, such as the warnings in effect. */
+function Ticked({ load, value, onPick }: { load: () => Promise<Choice[]>; value: string[]; onPick: (v: string[]) => void }) {
+  const { more, bad } = useList(load);
+  if (!more) return <p className="hint">{bad ? "The list didn't load. Reopen this page to try again." : "Loading the list"}</p>;
+  if (!more.length) return <p className="hint">None are in effect right now.</p>;
+  return (
+    <>
+      <div className={s.checks} style={{ maxHeight: 320, overflowY: "auto" }}>
+        {more.map((c) => { const on = value.includes(c.value); return <label key={c.value} className={s.check}><input type="checkbox" checked={on} onChange={() => onPick(on ? value.filter((x) => x !== c.value) : [...value.filter((x) => more.some((m) => m.value === x)), c.value])} />{c.label}</label>; })}
+      </div>
+      {value.length > 0 && <button type="button" className={s.chip} style={{ marginTop: 8 }} onClick={() => onPick([])}>Clear {value.length} picked</button>}
+    </>
+  );
+}
+/** Choices that live somewhere else, such as the saved chases. */
+function Listed({ first, load, value, onPick }: { first: Choice[]; load: () => Promise<Choice[]>; value: string; onPick: (v: string) => void }) {
+  const { more, bad } = useList(load);
   return (
     <>
       <div className={s.chips}>{[...first, ...(more ?? [])].map((c) => <button key={c.value} type="button" className={s.chip} aria-pressed={value === c.value} onClick={() => onPick(c.value)}>{c.label}</button>)}</div>

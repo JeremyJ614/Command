@@ -58,7 +58,7 @@ function Room({ id, hub, title: heading, blurb, item, memory: was }: Props & { i
   const selection = item.area === "mine" ? mine : (own ?? (item.area === "none" || item.area === "place" ? mine : item.area));
   const [size, setSize] = useState<SizeId>(was.size ?? "feed");
   const [quality, setQuality] = useState<QualityId>(was.quality ?? "sharp");
-  const [seconds, setSeconds] = useState(item.seconds.choices.includes(was.seconds ?? 0) ? was.seconds! : item.seconds.value);
+  const [picked, setSeconds] = useState(item.seconds.choices.includes(was.seconds ?? 0) ? was.seconds! : item.seconds.value);
   const [title, setTitle] = useState("");
   const [sub, setSub] = useState("");
   const [parts, setParts] = useState<Loaded | null>(null);
@@ -68,6 +68,7 @@ function Room({ id, hub, title: heading, blurb, item, memory: was }: Props & { i
   const [made, setMade] = useState<Made | null>(null);
   const [exporting, setExporting] = useState<number | null>(null);
   const [retry, setRetry] = useState(0);
+  const seconds = item.timing ? item.timing(values) : picked;
   const chosen = JSON.stringify(values);
   const canvas = useRef<HTMLCanvasElement>(null);
   const clock = useRef(0);
@@ -350,7 +351,8 @@ function Room({ id, hub, title: heading, blurb, item, memory: was }: Props & { i
           <p className={s.label}>Shape</p>
           <div className={s.seg}>{SIZES.map((x) => <button key={x.id} type="button" aria-pressed={size === x.id} onClick={() => change(setSize)(x.id)}>{x.label}</button>)}</div>
           {!page && <p className={s.label}>Video length</p>}
-          {!page && <div className={s.seg}>{item.seconds.choices.map((x) => <button key={x} type="button" aria-pressed={seconds === x} onClick={() => change(setSeconds)(x)}>{x} sec</button>)}</div>}
+          {!page && item.timing && <p className="hint">{Math.round(seconds)} seconds, from the speed you picked.</p>}
+          {!page && !item.timing && <div className={s.seg}>{item.seconds.choices.map((x) => <button key={x} type="button" aria-pressed={seconds === x} onClick={() => change(setSeconds)(x)}>{x} sec</button>)}</div>}
           <p className={s.label}>Quality</p>
           <div className={s.seg}>{QUALITIES.map((x) => <button key={x.id} type="button" aria-pressed={quality === x.id} onClick={() => change(setQuality)(x.id)}>{x.label}</button>)}</div>
         </div>
