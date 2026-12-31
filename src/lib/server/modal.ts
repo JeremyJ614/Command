@@ -36,17 +36,16 @@ export async function startRenders(ids: string[]) {
   const image = modal.images
     .fromRegistry(`mcr.microsoft.com/playwright:v${PW}-noble`)
     .dockerfileCommands([
-      `RUN npx -y playwright@${PW} install --with-deps chrome && apt-get update && apt-get install -y git libvulkan1 libegl1`,
+      `RUN npx -y playwright@${PW} install --with-deps chrome && apt-get update && apt-get install -y git`,
       `RUN git clone -q https://github.com/${REPO} /app && cd /app && git checkout -q ${sha} && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-save --no-audit --no-fund playwright@${PW} && NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_MAPBOX_TOKEN=${map} npm run build`,
     ]);
   await image.build(app);
   for (const id of ids) {
     const box = await modal.sandboxes.create(app, image, {
       command: ["bash", "-c", SCRIPT],
-      env: { RENDER_ID: id, RENDER_TICKET: ticketFor(id), RUNNER_TEMP: "/tmp", RENDER_CORES: "8", RENDER_GPU: "1", NVIDIA_DRIVER_CAPABILITIES: "all", NEXT_TELEMETRY_DISABLED: "1" },
-      gpu: "T4",
-      cpu: 8,
-      memoryMiB: 24576,
+      env: { RENDER_ID: id, RENDER_TICKET: ticketFor(id), RUNNER_TEMP: "/tmp", RENDER_CORES: String(CORES), NEXT_TELEMETRY_DISABLED: "1" },
+      cpu: CORES,
+      memoryMiB: 49152,
       timeoutMs: 30 * 60_000,
     });
     box.detach();

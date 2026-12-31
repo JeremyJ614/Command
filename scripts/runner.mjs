@@ -25,8 +25,7 @@ const output = (k, v) => process.env.GITHUB_OUTPUT && appendFileSync(process.env
 async function drawPiece(chromium, job) {
   // A browser each, so every piece gets its own processor cores.
   // Google Chrome can write H.264; the map draws on the CPU.
-  const gpu = !!process.env.RENDER_GPU;
-  const browser = await chromium.launch({ channel: "chrome", args: ["--use-gl=angle", `--use-angle=${gpu ? "vulkan" : "swiftshader"}`, ...(gpu ? ["--enable-features=Vulkan", "--enable-gpu"] : []), "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const browser = await chromium.launch({ channel: "chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   try {
     const page = await browser.newPage({ viewport: { width: 412, height: 915 }, timezoneId: "America/New_York" });
     await page.addInitScript((j) => (window.__job = j), job);
@@ -39,11 +38,6 @@ async function drawPiece(chromium, job) {
     }
     const out = await page.evaluate(() => ({ done: window.__done, error: window.__error }));
     if (out.error) throw new Error(out.error);
-    if (gpu) out.done.note = await page.evaluate(() => {
-      const g = document.createElement("canvas").getContext("webgl2");
-      const info = g?.getExtension("WEBGL_debug_renderer_info");
-      return info ? `gpu: ${g.getParameter(info.UNMASKED_RENDERER_WEBGL)}`.slice(0, 190) : "gpu: unknown";
-    });
     return out.done;
   } finally {
     await browser.close();
