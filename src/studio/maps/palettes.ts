@@ -25,6 +25,8 @@ export const PALETTES = {
   timing: p("Storm timing risk", ["High", "#d946ef"], ["Moderate", "#ef4444"], ["Enhanced", "#f97316"], ["Slight", "#eab308"], ["Marginal", "#86efac"], ["None", "#4ade80"]),
   timinghaz: p("Storm timing hazards", ["Tornado", "#ef4444"], ["Wind", "#22d3ee"], ["Hail", "#a855f7"]),
   radar: p("Radar", ["Light rain", "#2f7fd6"], ["Steady rain", "#19c7a4"], ["Moderate rain", "#27d04b"], ["Heavy rain", "#ffe14a"], ["Very heavy rain", "#ff8a1f"], ["Intense rain, hail", "#f0243a"], ["Large hail likely", "#ff63f0"]),
+  snowcore: p("Snow leaderboard", ["Snow", "#f1f7ff"], ["Shade in the snow", "#9db9e6"], ["Above normal", "#7ce0ff"], ["Below normal", "#ffab6b"]),
+  hurricane: p("Hurricane strength", ["Depression", "#7fb2e8"], ["Tropical storm", "#35d0f0"], ["Category 1", "#ffe066"], ["Category 2", "#ffb03b"], ["Category 3", "#ff7a2f"], ["Category 4", "#ff3b4e"], ["Category 5", "#ff52d9"]),
   fall: p("Fall color", ["Just turned", "#b6d94c"], ["A few weeks in", "#f0a030"], ["Six weeks or more", "#c4301c"]),
 };
 export type PaletteId = keyof typeof PALETTES;

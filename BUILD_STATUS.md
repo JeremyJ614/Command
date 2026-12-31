@@ -8,7 +8,7 @@
 5. Sections, reorder, rename, color controls, templates: DONE
 6. SPC Outlook, Severe Probability, Warnings Watches & Advisories, Warnings & Reports, Live Severe Weather: DONE
 7. Climate Outlooks (all CPC), US Drought Monitor, Power Outages, Fall Color playback, Fall Statistics (both designs), Daylight Tracker: DONE
-8. Daily Brief, Storm Timing, Astronomy (page), Alert of the Hour (poster): DONE. Next: posters Storm Report Heat Grid, Snow Leaderboard, Hurricane Name Tracker (posters move, so they go in Social Videos)
+8. Daily Brief, Storm Timing, Astronomy (page), Alert of the Hour (poster): DONE. Posters Storm Report Heat Grid, Snow Leaderboard, Hurricane Name Tracker: DONE (phase 8 complete). Next: phase 9, the imported videos (Earth in 24 Hours, Lake Effect from Space, Storm Chase Replay and 3D, Warming Stripes, The Week Ahead, Breaking Warning Card, Gulf Moisture Return, Five Biggest Fires, Atmosphere in Slices, Jet Stream Globe).
 9. Imported videos
 10. Warning videos, counters, tornado tracks, three-day risk
 11. Rain, future radar, 3D snow, hail, rainfall and flood maps
@@ -42,6 +42,7 @@
 `src/studio/painted.ts` (`plateFilm`, `placeOf`, `zoneOf`) plus `src/studio/sky/` (skies, clouds, storms, trees, sun, NASA moon; brought over from the Weather Center's own art). `area: "place"` items show only My places and city search; `mapless: true` hides the map picker.
 
 ## Free-limit ledger
+- Hurricane seasons 2004 on: `public/storms/<year>.json` (about 870 KB in all, one cached file per season asked for). `scripts/storms.mjs` refreshes this season and last onto the `data` branch inside the existing wind job, no new schedule. Snow records: the phone asks NOAA's ACIS service directly.
 - `public/sky/stars.json` (89 KB, d3-celestial data, BSD licence beside it): real star chart, one cached static file.
 - Radar: `src/studio/radar.ts` reads NOAA's national mosaic straight from the phone (one picture per map), turns it back into dBZ and paints it in the editable `radar` palette. Reuse it for every radar item.
 - Outages and fall reports: read by the phone from the Weather repository's public `outages` (300 KB, every 30 min) and `data` branches on GitHub. Read only; nothing there is changed.

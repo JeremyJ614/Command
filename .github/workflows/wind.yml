@@ -24,6 +24,9 @@ jobs:
           python-version: "3.12"
       - run: pip install --quiet numpy pygrib pillow
       - run: python scripts/wind_grids.py --out site/wind
+      # This hurricane season and last from NHC, whose server a phone can't read directly. A miss never stops the wind.
+      - run: node scripts/storms.mjs --out site/storms
+        continue-on-error: true
       - name: Publish
         run: |
           cd site

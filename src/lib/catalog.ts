@@ -35,6 +35,9 @@ export const ITEMS: Item[] = [
   { id: "timing", hub: "videos", title: "Storm Timing", blurb: "Two days as one long sky, with every storm chance standing in it as a cloud.", href: "/social-videos/timing", section: "Severe weather", tint: "249, 115, 22" },
   { id: "fall-map", hub: "videos", title: "Fall Color Playback", blurb: "The season's first-color reports sweep south as the land turns gold and red.", href: "/social-videos/fall-map", section: "Season and climate", tint: "240, 160, 48" },
   { id: "alert-hour", hub: "videos", title: "Alert of the Hour", blurb: "Moving poster: the most dangerous alert in the country, lit up with live radar and a real countdown.", href: "/social-videos/alert-hour", section: "Posters", tint: "255, 90, 99" },
+  { id: "heat-grid", hub: "videos", title: "Storm Report Heat Grid", blurb: "Moving poster: glass columns rise from the 3D map wherever tornado, hail and wind reports pile up.", href: "/social-videos/heat-grid", section: "Posters", tint: "255, 138, 31" },
+  { id: "snow-board", hub: "videos", title: "Snow Leaderboard", blurb: "Moving poster: the snowiest cities as cores of real snow, building up day by day beside a yardstick.", href: "/social-videos/snow-board", section: "Posters", tint: "157, 185, 230" },
+  { id: "hurricane-names", hub: "videos", title: "Hurricane Name Tracker", blurb: "Moving poster: the season's names light up in front of a turning hurricane, each drawing its storm's real path.", href: "/social-videos/hurricane-names", section: "Posters", tint: "255, 82, 217" },
   { id: "wind-3d", hub: "videos", title: "3D Wind Gusts", blurb: "Forecast gusts over 3D terrain with streaming wind, pressure centres and city values.", href: "/social-videos/wind-3d", section: "Forecast", tint: "92, 132, 236" },
 ];
 export const itemsIn = (hub: HubId) => ITEMS.filter((x) => x.hub === hub);
