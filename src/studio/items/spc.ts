@@ -1,10 +1,11 @@
 /** The Storm Prediction Center's outlooks: threat level and each hazard (Days 1-3), and severe probability (Days 1-7). */
+import type { Colors } from "@/lib/colors/pick";
 import { getJson } from "../fetch";
 import { levelAt, levelGrid, paintAreas, polygonsOf, statesIn, vivid, type Area, type Geometry } from "../maps/areas";
+import { drapeAreas } from "../maps/build";
 import { closeUp, mapFilm, townsOver } from "../maps/film";
 import { ladder } from "../maps/ladder";
 import { stepsOf, type PaletteId } from "../maps/palettes";
-import { DrapeScene } from "../maps/scene";
 import { REGIONS } from "../places";
 import { loadStage, mapLayout } from "../stage";
 import type { Ask, Progress, Ready, Studio } from "./types";
@@ -48,16 +49,13 @@ async function readOutlook(day: number, path: string): Promise<Outlook> {
 
 type Plan = { path: string; palette: PaletteId; head: string; title: string; step: (label: string) => number | null; nothing: string };
 
-async function draw(ask: Ask, progress: Progress, day: number, plan: Plan): Promise<Ready> {
-  const loading = readOutlook(day, plan.path);
-  loading.catch(() => {});
-  const stage = await loadStage({ selection: ask.selection, style: ask.style, layout: mapLayout(ask.ratio, 224), detail: ask.detail }, progress);
-  progress("Reading the outlook", 0.9);
-  const { features } = await loading, info = features[0]?.properties;
+/** SPC's shapes as painted levels, and whether the file is still in force. */
+function areasOf(features: Outlook["features"], day: number, plan: Pick<Plan, "palette" | "step">, colors?: Colors) {
+  const info = features[0]?.properties;
   // SPC can leave an old file up when it has nothing to draw; past its time it is no outlook.
   // The far days are filed daily, so two days without a new one is just as stale.
   const old = !info?.EXPIRE_ISO || Date.parse(info.EXPIRE_ISO) < Date.now() - 3_600_000 || (day > 3 && Date.now() - Date.parse(info.ISSUE_ISO!) > 48 * 3_600_000);
-  const steps = stepsOf(plan.palette, ask.colors), found = new Map<number, Area>();
+  const steps = stepsOf(plan.palette, colors), found = new Map<number, Area>();
   for (const f of old ? [] : features) {
     const level = plan.step(String(f.properties.LABEL ?? "").trim().toUpperCase()), polygons = polygonsOf(f.geometry);
     if (level === null || !polygons.length) continue;
@@ -67,6 +65,20 @@ async function draw(ask: Ask, progress: Progress, day: number, plan: Plan): Prom
     else found.set(level, { level, polygons, color: steps[level].color, opacity: thunder ? 0.2 : plan.palette === "sevprob" && !level ? 0.24 : 0.7, raise: thunder ? 0.05 : (0.28 + 0.72 * (level / Math.max(1, steps.length - 1))), dashed: thunder, hatch: plan.palette.endsWith("i") && level > 0 });
   }
   const areas = [...found.values()], top = Math.max(-1, ...found.keys());
+  return { areas, top, steps, old, info };
+}
+
+const category = (label: string) => (CATEGORY.includes(label) ? CATEGORY.indexOf(label) : null);
+/** The threat-level areas alone, for pages that lay other things over them. */
+export const outlookAreas = async (day: number, colors?: Colors) => areasOf((await readOutlook(day, `outlook/day${day}otlk_cat`)).features, day, { palette: "spccat", step: category }, colors);
+
+async function draw(ask: Ask, progress: Progress, day: number, plan: Plan): Promise<Ready> {
+  const loading = readOutlook(day, plan.path);
+  loading.catch(() => {});
+  const stage = await loadStage({ selection: ask.selection, style: ask.style, layout: mapLayout(ask.ratio, 224), detail: ask.detail }, progress);
+  progress("Reading the outlook", 0.9);
+  const { features } = await loading;
+  const { areas, top, steps, old, info } = areasOf(features, day, plan, ask.colors), found = new Set(areas.map((a) => a.level));
   const painted = paintAreas(stage, areas), grid = levelGrid(stage, areas);
   // Thunder alone isn't worth flying to; everything severe is.
   const severe = [...found.keys()].filter((l) => plan.palette !== "spccat" || l > 0).sort((a, b) => a - b)[0] ?? -1;
@@ -91,21 +103,14 @@ async function draw(ask: Ask, progress: Progress, day: number, plan: Plan): Prom
       stage.plate.provider !== "mapbox" ? "Your map provider didn't answer, so the free backup map is used." : "",
     ].filter(Boolean),
     film(o) {
-      const scene = new DrapeScene({
-        plate: stage.plate.canvas, elevation: stage.elevation, elevCols: stage.elevCols, elevRows: stage.elevRows, depth: stage.depth,
-        lines: stage.lines, outlines: stage.outlines, focus: stage.focus,
-        stage: [stage.layout.stage.x / 1080, stage.layout.stage.y / stage.layout.H, stage.layout.stage.w / 1080, stage.layout.stage.h / stage.layout.H],
-        terrain: stage.relief * Number(ask.values.terrain ?? 1), lift: 0.3 * Number(ask.values.lift ?? 1),
-        frames: [painted.frame], heightCols: painted.heightCols, heightRows: painted.heightRows, edges: painted.edges,
-        mask: stage.mask, maskCols: stage.cols, maskRows: stage.rows,
-      });
+      const scene = drapeAreas(stage, painted, ask.values);
       return mapFilm({
         ...o, stage, scene, top: Math.max(top, 0),
         close: ask.values.fly && severe >= 0 ? closeUp(stage, (i) => grid[i] >= severe) : null,
         kick: `Storm Prediction Center · Day ${day}`,
         source: issued ? `NOAA SPC · Issued ${when(info!.ISSUE_ISO)} ${zone()}` : "NOAA Storm Prediction Center",
         places: townsOver(stage, (u, v) => levelAt(stage, grid, u, v), (l) => vivid(steps[l].color, 0.5)),
-        panel: (c, box, t) => ladder(c, box, t, { head: `${plan.head} · Day ${day}`, right: top < 0 ? "" : `HIGHEST: ${label(top).toUpperCase()}`, steps, on: new Set(found.keys()), top, lines }),
+        panel: (c, box, t) => ladder(c, box, t, { head: `${plan.head} · Day ${day}`, right: top < 0 ? "" : `HIGHEST: ${label(top).toUpperCase()}`, steps, on: found, top, lines }),
       });
     },
   };
@@ -138,7 +143,7 @@ export const outlook: Studio = {
       title: `${dayName(day)}'s ${word}`,
       nothing: `No ${hazard === "cat" ? "thunderstorm" : hazard === "torn" ? "tornado" : hazard === "wind" ? "damaging wind" : "hail"} area is drawn`,
       step(label) {
-        if (hazard === "cat") return CATEGORY.includes(label) ? CATEGORY.indexOf(label) : null;
+        if (hazard === "cat") return category(label);
         const cig = /^CIG([123])$/.exec(label), pct = percent(label);
         if (strong) return cig ? Math.min(Number(cig[1]), hazard === "hail" ? 2 : 3) : pct === null ? null : 0;
         return pct === null ? null : likelihood(hazard, pct);

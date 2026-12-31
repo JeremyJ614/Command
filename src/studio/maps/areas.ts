@@ -1,11 +1,12 @@
 /** Turns outlook and alert polygons into painted, raised layers, and answers what they cover. */
 import type { Line } from "../scene3d";
+import { dissolve } from "./dissolve";
 import { toBox } from "../geo";
 import { tracePath, type Stage } from "../stage";
 import type { Edge, Frame } from "./scene";
 
 export type Geometry = { type: string; coordinates?: unknown; geometries?: Geometry[] } | null;
-export type Area = { level: number; polygons: Line[][]; color: string; opacity: number; /** 0..1 of full height. */ raise: number; dashed?: boolean; hatch?: boolean };
+export type Area = { level: number; polygons: Line[][]; color: string; opacity: number; /** 0..1 of full height. */ raise: number; dashed?: boolean; hatch?: boolean; /** Draw neighbors as one outline. */ merge?: boolean };
 
 export function polygonsOf(g: Geometry): Line[][] {
   if (!g) return [];
@@ -77,9 +78,7 @@ export function paintAreas(stage: Stage, areas: Area[]) {
   }
   const px = up.getImageData(0, 0, hc, hr).data;
   const frame: Frame = { color, height: Uint8Array.from({ length: hc * hr }, (_, i) => px[i * 4]) };
-  const edges: Edge[] = sorted.flatMap((a) => a.polygons.flat().map((ring) => ({
-    line: [...ring, ring[0]].map(([lon, lat]) => toBox(stage.box, lon, lat)), color: vivid(a.color, 0.5), level: a.level, dashed: a.dashed,
-  })));
+  const edges: Edge[] = sorted.flatMap((a) => (a.merge ? dissolve(stage, a.polygons) : a.polygons.flat().map((ring) => [...ring, ring[0]].map(([lon, lat]) => toBox(stage.box, lon, lat)))).map((line) => ({ line, color: vivid(a.color, 0.5), level: a.level, dashed: a.dashed })));
   return { frame, edges, heightCols: hc, heightRows: hr };
 }
 

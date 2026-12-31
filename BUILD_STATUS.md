@@ -6,7 +6,7 @@
 3. First new screen: 3D wind video: DONE (broadcast look from the Weather Center, `src/studio/broadcast.ts`: reuse it for every video and graphic)
 4. Background rendering (GitHub runners), Ready alerts, Gallery, templates, Morning Pack: DONE. Taps render on Modal: 32 cores, the film drawn in 8 pieces and joined (Modal GPUs need a payment card on the account, so renders stay on CPU).
 5. Sections, reorder, rename, color controls, templates: DONE
-6. IN PROGRESS: SPC Outlook (Days 1-3, all hazards) and Severe Probability (Days 1-7) DONE; next: warnings, warnings and reports, live severe page
+6. SPC Outlook, Severe Probability, Warnings Watches & Advisories, Warnings & Reports, Live Severe Weather: DONE
 7. CPC, drought, outages, fall, daylight
 8. Daily Brief, astronomy, storm timing, imported posters
 9. Imported videos
@@ -35,6 +35,7 @@
 - Colors: `maps/palettes.ts`, editable in Settings through `src/studio/colors.ts`.
 
 ## Free-limit ledger
+- Live alerts: `api.weather.gov` active list (160 KB) decides what is in effect; NWS map service lends county shapes; storm reports from `iem.weather.im`. All read by the phone, kept 1 to 3 minutes.
 - SPC and NWS outlooks: read by the phone straight from spc.noaa.gov and mapservices.weather.noaa.gov (both allow it), kept 5 minutes. Nothing through Vercel.
 - Functions: `/api/unlock` only (runs once per device). Every page is static; the lock is a routing rule.
 - Stored: brand images and icons (~1 MB), map outlines and city list (`public/geo`). Database: PIN tries, kept one day.
@@ -64,3 +65,6 @@
 - Logo cut-out kept a black square; menu button had a grey box. Fixed before first release.
 - SPC's Day 4-8 GeoJSON files were a month old (Dec 2) while the outlook itself was current: Days 4-7 now come from the NWS map service, and an out-of-date file says so instead of looking quiet.
 - Canadian towns shared the code "CA" with California and were labeled on US maps: they are "CAN" now.
+- The NWS alert map service answers "no features" for a moment every time it reloads, which drew "0 warnings" on a day with 100. Counts now come only from the official list, and missing shapes mean retry, then an error, never "all clear".
+- `expiration` in the map service is not the end of an alert: filtering on it dropped 15 active ones. Removed.
+- Storm reports: mesonet.agron.iastate.edu redirects without CORS headers, so browsers block it. Use `iem.weather.im` directly.

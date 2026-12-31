@@ -5,6 +5,9 @@ const LOAD: Record<string, () => Promise<Studio>> = {
   "wind-3d": () => import("./wind").then((m) => m.wind),
   "spc-outlook": () => import("./spc").then((m) => m.outlook),
   "severe-probability": () => import("./spc").then((m) => m.probability),
+  alerts: () => import("./live").then((m) => m.alerts),
+  "warnings-reports": () => import("./live").then((m) => m.warnReports),
+  "severe-live": () => import("./live").then((m) => m.severeLive),
 };
 export const loadItem = (id: string): Promise<Studio> => {
   const load = LOAD[id];

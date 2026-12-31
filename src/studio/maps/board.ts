@@ -1,0 +1,155 @@
+/** The counting tiles and the report feed under the live maps. */
+import { GOLD, TEXT, alpha, ease, panel, type Ctx } from "../broadcast";
+import { vivid } from "./areas";
+
+type Spot = { x: number; y: number; w: number; h: number };
+export type Tile = { label: string; count: number; color: string };
+
+export function heading(c: Ctx, b: Spot, left: string, right = "") {
+  const { g, u, font } = c;
+  g.save();
+  g.textBaseline = "alphabetic";
+  g.textAlign = "left";
+  g.font = `700 ${15 * u}px ${font.mono}`;
+  g.letterSpacing = `${3 * u}px`;
+  g.fillStyle = GOLD;
+  g.fillText(left.toUpperCase(), b.x + 24 * u, b.y + 33 * u);
+  g.letterSpacing = "0px";
+  g.textAlign = "right";
+  g.font = `500 ${15 * u}px ${font.mono}`;
+  g.fillStyle = alpha(TEXT, 0.72);
+  g.fillText(right, b.x + b.w - 24 * u, b.y + 33 * u);
+  g.restore();
+}
+
+/** Each kind as a lit tile whose number counts up. */
+export function tiles(c: Ctx, b: Spot, t: number, list: Tile[], cols: number, rows: number) {
+  const { g, u, font } = c, gap = 8 * u, w = (b.w - gap * (cols - 1)) / cols, h = (b.h - gap * (rows - 1)) / rows;
+  list.slice(0, cols * rows).forEach((one, i) => {
+    const x = b.x + (i % cols) * (w + gap), y = b.y + Math.floor(i / cols) * (h + gap), k = ease((t - 0.8 - i * 0.08) / 0.5), bright = vivid(one.color, 0.45);
+    g.save();
+    g.globalAlpha *= k * (one.count ? 1 : 0.55);
+    const fill = g.createLinearGradient(0, y, 0, y + h);
+    fill.addColorStop(0, alpha(bright, one.count ? 0.26 : 0.06));
+    fill.addColorStop(1, alpha(bright, 0.05));
+    g.fillStyle = fill;
+    g.beginPath();
+    g.roundRect(x, y + (1 - k) * 18 * u, w, h, 12 * u);
+    g.fill();
+    g.strokeStyle = alpha(bright, one.count ? 0.7 : 0.25);
+    g.lineWidth = 1.4 * u;
+    g.stroke();
+    g.fillStyle = one.color;
+    g.shadowColor = bright;
+    g.shadowBlur = one.count ? 12 * u : 0;
+    g.beginPath();
+    g.roundRect(x + 10 * u, y + 11 * u, 7 * u, h - 22 * u, 3.5 * u);
+    g.fill();
+    g.shadowBlur = 0;
+    const size = Math.min(44, (h / u) * 0.62), n = String(Math.round(one.count * ease((t - 1 - i * 0.08) / 1.2)));
+    g.font = `800 ${size * u}px ${font.display}`;
+    const nw = Math.max(g.measureText(String(one.count)).width, 26 * u);
+    g.textBaseline = "alphabetic";
+    g.textAlign = "right";
+    g.fillStyle = "#fff";
+    g.shadowColor = alpha(bright, 0.9);
+    g.shadowBlur = one.count ? 16 * u : 0;
+    g.fillText(n, x + w - 14 * u, y + h / 2 + size * 0.35 * u);
+    g.shadowBlur = 0;
+    // The name, on two lines when it needs them.
+    g.textAlign = "left";
+    g.fillStyle = TEXT;
+    const room = w - nw - 46 * u, words = one.label.split(" ");
+    let s = 21, lines: string[] = [];
+    for (; s > 12; s--) {
+      g.font = `700 ${s * u}px ${font.display}`;
+      lines = [];
+      for (const word of words) {
+        const last = lines[lines.length - 1];
+        if (last && g.measureText(`${last} ${word}`).width <= room) lines[lines.length - 1] = `${last} ${word}`;
+        else lines.push(word);
+      }
+      if (lines.length <= 2 && lines.every((l) => g.measureText(l).width <= room)) break;
+    }
+    lines.forEach((l, j) => g.fillText(l, x + 26 * u, y + h / 2 + (s * 0.35 + (j - (lines.length - 1) / 2) * s * 1.02) * u, room));
+    g.restore();
+  });
+}
+
+export type Row = { color: string; head: string; text: string; time: string };
+/** The newest reports, one line each, sliding in. */
+export function feed(c: Ctx, b: Spot, t: number, rows: Row[], empty: string) {
+  const { g, u, font } = c;
+  g.save();
+  g.textBaseline = "alphabetic";
+  if (!rows.length) {
+    g.font = `500 ${21 * u}px ${font.body}`;
+    g.fillStyle = alpha(TEXT, 0.8);
+    g.fillText(empty, b.x, b.y + 32 * u, b.w);
+  }
+  const h = Math.min(54 * u, b.h / Math.max(1, rows.length));
+  rows.forEach((r, i) => {
+    const k = ease((t - 1.2 - i * 0.16) / 0.5), y = b.y + i * h, x = b.x - (1 - k) * 30 * u;
+    g.save();
+    g.globalAlpha *= k;
+    g.fillStyle = r.color;
+    g.shadowColor = r.color;
+    g.shadowBlur = 14 * u;
+    g.beginPath();
+    g.arc(x + 9 * u, y + h * 0.46, 7 * u, 0, Math.PI * 2);
+    g.fill();
+    g.shadowBlur = 0;
+    g.textAlign = "right";
+    g.font = `500 ${15 * u}px ${font.mono}`;
+    g.fillStyle = alpha(TEXT, 0.7);
+    g.fillText(r.time, b.x + b.w, y + h * 0.42);
+    const room = b.w - 34 * u;
+    g.textAlign = "left";
+    g.font = `800 ${23 * u}px ${font.display}`;
+    g.fillStyle = "#fff";
+    g.fillText(r.head.toUpperCase(), x + 30 * u, y + h * 0.42, room - 90 * u);
+    g.font = `500 ${17 * u}px ${font.body}`;
+    g.fillStyle = alpha(TEXT, 0.75);
+    g.fillText(r.text, x + 30 * u, y + h * 0.82, room);
+    g.restore();
+  });
+  g.restore();
+}
+export const frame = panel;
+
+export type Dot = { u: number; v: number; color: string; size: number; /** 0..1: when it lands. */ at: number };
+/** Reports landing in the order they happened: a flash, a ring, then a steady glowing point. */
+export function dots(c: Ctx, t: number, list: Dot[], at: (u: number, v: number) => [number, number], from: number, span: number) {
+  const { g, u } = c;
+  g.save();
+  for (const d of list) {
+    const age = t - from - d.at * span;
+    if (age <= 0) continue;
+    const [x, y] = at(d.u, d.v), pop = ease(age / 0.35), r = d.size * u * pop;
+    if (age < 0.9) {
+      g.globalAlpha = 1 - age / 0.9;
+      g.strokeStyle = d.color;
+      g.lineWidth = 2 * u;
+      g.beginPath();
+      g.arc(x, y, r + age * 26 * u, 0, Math.PI * 2);
+      g.stroke();
+    }
+    g.globalAlpha = 0.3 * pop;
+    g.fillStyle = d.color;
+    g.beginPath();
+    g.arc(x, y, r * 2.3, 0, Math.PI * 2);
+    g.fill();
+    g.globalAlpha = pop;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+    g.lineWidth = 1.4 * u;
+    g.strokeStyle = "rgba(4,6,12,0.9)";
+    g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.85)";
+    g.beginPath();
+    g.arc(x - r * 0.25, y - r * 0.3, r * 0.3, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+}
