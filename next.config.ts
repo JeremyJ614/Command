@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
     if (!key) return [];
     return [
       {
-        source: "/((?!unlock|api/|_next/|brand/|icons/|vendor/|geo/|sw\\.js|manifest\\.webmanifest|favicon\\.ico).*)",
+        source: "/((?!unlock|api/|_next/|brand/|icons/|vendor/|geo/|models/|sw\\.js|manifest\\.webmanifest|favicon\\.ico).*)",
         missing: [{ type: "cookie" as const, key: "wx_key", value: key }],
         destination: "/unlock",
         permanent: false,
@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }] },
       { source: "/brand/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/models/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/icons/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
     ];
   },

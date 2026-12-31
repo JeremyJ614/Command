@@ -5,7 +5,7 @@
 2. Map and studio engine: DONE (9 maps + 3D terrain, Mapbox capped at 10,000/month then MapLibre, location checkboxes, both sizes, on-phone export)
 3. First new screen: 3D wind video: DONE (broadcast look from the Weather Center, `src/studio/broadcast.ts`: reuse it for every video and graphic)
 4. Background rendering (GitHub runners), Ready alerts, Gallery, templates, Morning Pack: DONE. Taps render on Modal: 32 cores, the film drawn in 8 pieces and joined (GPU still to try).
-5. Sections, reorder, rename, color controls, templates
+5. Sections, reorder, rename, color controls, templates: DONE
 6. SPC outlooks, severe probability, warnings and reports, live severe page
 7. CPC, drought, outages, fall, daylight
 8. Daily Brief, astronomy, storm timing, imported posters
@@ -16,7 +16,9 @@
 13. Polar Plunge, Heat Dome, jet ribbon, soundings
 14. Season videos, stargazing, weather engines, 3D showpieces
 15. Record Smasher, Risk Ladder, Fire Size, Season So Far
-16-20. New videos   21-23. New pages   24. Posters   25-26. Editor   27. Android APK, limit meter, final sweep
+16-20. New videos   21-23. New pages   24. Posters   25-26. Editor: DONE   27. Android APK, limit meter, big screen, final sweep
+
+**Owner, 2026-12-31:** finish everything that is not video or page graphics first (editor, meter, big screen, APK, sweep); the owner then raises the model for Phases 6-24.
 
 ## Services
 - Vercel project `jays-wx-command` (team `jays20`). Not Git-linked: deploy with `vercel deploy --prod` using the owner's token.
@@ -37,6 +39,9 @@
 - Cloud renders use up to 2 Mapbox loads each, outside the phone's own counter.
 - Modal: roughly $0.20 per video from the $30 monthly free credit (about 150 videos; check the Modal usage page). New server dependency: modal (7 MB).
 - Dependencies for the map and export engine: mapbox-gl, maplibre-gl, mediabunny (browser only).
+- Editor dependencies, browser only: @imgly/background-removal, onnxruntime-web, @mediapipe/tasks-vision. The upscaler model (5 MB) is the only model Vercel serves.
+
+- Editor (Phases 25-26): all on the phone. AI models load on first use from jsDelivr (MediaPipe 0.10.35 wasm, ONNX runtime 1.21), Google storage (Magic Grab, 6 MB), staticimgly.com (cut-out, @imgly/background-removal, AGPL-3.0, ~80 MB); Zoom Enhance is Real-ESRGAN General x4v3 (BSD-3, 5 MB in public/models, cached a year). Nothing is uploaded, no server functions.
 
 ## Commands
 `npm run typecheck` · `npm run build` · `npm run dev`
